@@ -16,4 +16,13 @@ public class IntakeForTimeCommand extends SequentialCommandGroup {
         );
         addRequirements(robot.intake);
     }
+
+    public IntakeForTimeCommand(Robot robot, long millis, boolean reverse) {
+        super(
+                new IntakeCommand(robot, Intake.IntakeState.OUT),
+                new WaitCommand(millis),
+                new IntakeCommand(robot, Intake.IntakeState.OFF)
+        );
+        addRequirements(robot.intake);
+    }
 }

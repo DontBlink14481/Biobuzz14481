@@ -65,6 +65,9 @@ public class Shooter implements Subsystem {
             case DISABLED:
                 ShooterConstants.targetRPM = 0;
                 break;
+            case RESTING:
+                ShooterConstants.targetRPM = ShooterConstants.restingRPM;
+                break;
         }
 
         //bang bang
@@ -124,6 +127,6 @@ public class Shooter implements Subsystem {
     }
 
     public enum ShooterState {
-        MANUAL, AUTO, OFF, DISABLED
+        MANUAL, AUTO, OFF, DISABLED, RESTING
     }
 }

@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.utils.DashPose;
 public class HumanPoses {
 
     public static DashPose start = new DashPose(40, 16, 180);
-    public static DashPose measuredStart = new DashPose(41.25, 18.15, 180);
+    public static DashPose measuredStart = new DashPose(40, 16.9, 180);
 
     public static DashPose point1 = new DashPose(9, 4.5, 180);
     public static DashPose point1Control1 = new DashPose(40, 20);

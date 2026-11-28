@@ -76,6 +76,9 @@ public class Turret implements Subsystem {
             case TUNING:
                 setAngle(Math.toRadians(targetAngleTesting));
                 break;
+            case CENTER:
+                setPosition(TurretConstants.forwardPos);
+                break;
             case OFF:
                 break;
             case DISABLED:
@@ -155,6 +158,6 @@ public class Turret implements Subsystem {
     }
 
     public enum TurretState {
-        MANUAL, CONTINUOUS, SET, OFF, DISABLED, TUNING
+        MANUAL, CONTINUOUS, SET, CENTER, OFF, DISABLED, TUNING
     }
 }
