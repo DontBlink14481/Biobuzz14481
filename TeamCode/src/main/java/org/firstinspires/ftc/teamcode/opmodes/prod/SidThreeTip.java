@@ -150,7 +150,7 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path9() {
-            return Paths.curve(routePose(point8), routePose(point9Control1), routePose(point9)).tangent();
+            return Paths.line(routePose(point8), routePose(point9)).tangent();
         }
     }
 
@@ -160,7 +160,7 @@ public class SidThreeTip extends OpMode {
 
         return new SequentialCommandGroup(
                 new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
-                new IntakeCommand(robot, Intake.IntakeState.IN),
+//                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path1(), cornerTimeoutMs),
 //                new IntakeCommand(robot, Intake.IntakeState.OFF),
                 new FollowCommand(robot, Sid.path2(), longPathTimeoutMs).withFlowerOn(),
@@ -169,20 +169,20 @@ public class SidThreeTip extends OpMode {
 //                    Constants.foresightConfig.maxBrakingPower.set(flowerBrakePower);
 //                }),
                 new ShootCommand(robot, shotCount),
-                new IntakeCommand(robot, Intake.IntakeState.IN),
+//                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path3(), pathTimeoutMs)
-                    .alongWith(new ShootCommand(robot, shotCount+1)),
+                    .alongWith(new ShootCommand(robot, shotCount+2)),
 //                new InstantCommand(() -> {
 //                    Constants.foresightConfig.brakeAggression.set(1.0);
 //                    Constants.foresightConfig.maxBrakingPower.set(0.2);
 //                }),
                 new FollowCommand(robot, Sid.path4(), pathTimeoutMs).withFlowerOff(),
-                new IntakeCommand(robot, Intake.IntakeState.IN),
+//                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path5(adjustedPoint5), pathTimeoutMs),
-                new IntakeCommand(robot, Intake.IntakeState.OFF),
+//                new IntakeCommand(robot, Intake.IntakeState.OFF),
                 new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn(),
                 new ShootCommand(robot, shotCount+1),
-                new IntakeCommand(robot, Intake.IntakeState.IN),
+//                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
                 new FollowCommand(robot, Sid.path8(), pathTimeoutMs),
