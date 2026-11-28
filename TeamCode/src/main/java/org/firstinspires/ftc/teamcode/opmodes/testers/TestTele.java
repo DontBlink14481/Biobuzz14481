@@ -86,6 +86,7 @@ public class TestTele extends LinearOpMode {
             CalculationResult shot = robot.shooter.lastResult;
             Pose turretPose = Turret.pose;
             Pose goalPose = Robot.getGoalPose();
+            MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("pose x in", Robot.pose.x());
             MyTelem.addData("pose y in", Robot.pose.y());
