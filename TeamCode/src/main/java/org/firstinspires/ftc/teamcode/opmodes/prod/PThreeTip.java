@@ -99,7 +99,7 @@ public class PThreeTip extends OpMode {
         }
 
         public static Path path6() {
-            return Paths.curve(SidPoses.routePose(SidPoses.point4), path6Control.pose(), SidPoses.routePose(SidPoses.point6)).constant(SidPoses.routePose(SidPoses.point6));
+            return Paths.curve(SidPoses.routePose(SidPoses.point4), path6Control.pose(), SidPoses.routePose(SidPoses.point6)).constant(SidPoses.routePose(SidPoses.point6)).with(longPathBraking());
         }
     }
 

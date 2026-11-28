@@ -122,7 +122,7 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path2() {
-            return Paths.curve(routePose(point1), routePose(point2Control1), routePose(point2Control2), routePose(point2)).heading(Interpolator.piecewise().until(0.2, Interpolator.linear(routePose(point2, point2TurnFrom), routePose(point2, point2TurnTo))).until(1, Interpolator.tangent));
+            return Paths.curve(routePose(point1), routePose(point2Control1), routePose(point2Control2), routePose(point2)).heading(Interpolator.piecewise().until(0.2, Interpolator.linear(routePose(point2, point2TurnFrom), routePose(point2, point2TurnTo))).until(1, Interpolator.tangent)).with(longPathBraking());
         }
 
         public static Path path3() {
@@ -138,7 +138,7 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path6(Pose adjustedPoint5) {
-            return Paths.curve(adjustedPoint5, routePose(point6Control1), routePose(point6)).heading(Interpolator.piecewise().until(0.1, Interpolator.linear(routePose(point6, point6TurnFrom), routePose(point6))).until(1, Interpolator.constant(routePose(point6))));
+            return Paths.curve(adjustedPoint5, routePose(point6Control1), routePose(point6)).heading(Interpolator.piecewise().until(0.1, Interpolator.linear(routePose(point6, point6TurnFrom), routePose(point6))).until(1, Interpolator.constant(routePose(point6)))).with(longPathBraking());
         }
 
         public static Path path7() {
@@ -170,8 +170,8 @@ public class SidThreeTip extends OpMode {
 //                }),
                 new ShootCommand(robot, shotCount),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
-                new FollowCommand(robot, Sid.path3(), pathTimeoutMs)
-                    .alongWith(new ShootCommand(robot, shotCount+2)),
+                new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
+                new ShootCommand(robot, shotCount+2),
 //                new InstantCommand(() -> {
 //                    Constants.foresightConfig.brakeAggression.set(1.0);
 //                    Constants.foresightConfig.maxBrakingPower.set(0.2);

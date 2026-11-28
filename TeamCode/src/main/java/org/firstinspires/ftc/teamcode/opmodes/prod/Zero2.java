@@ -77,21 +77,12 @@ public class Zero2 extends LinearOpMode {
                 .whenReleased(new TurretCommand(robot, Turret.TurretState.CENTER));
 
         operator.getGamepadButton(GamepadKeys.Button.CROSS)
-                .whenPressed(new ParallelCommandGroup(
-                        new ConditionalCommand(
-                                new SequentialCommandGroup(
-                                        new InstantCommand(() -> robot.shooter.setHoodPos(hoodPos)),
-                                        new ShooterCommand(robot, Shooter.ShooterState.MANUAL)
-                                ),
-                                (
-                                    new ParallelCommandGroup(
-                                        new ShooterCommand(robot, Shooter.ShooterState.AUTO),
-                                        new ShootCommand(robot)
-                                    )
-                                ),
-                                () -> manualHood
+                .whenPressed(
+                        new ParallelCommandGroup(
+                            new ShooterCommand(robot, Shooter.ShooterState.AUTO),
+                            new ShootCommand(robot)
                         )
-                ))
+                )
                 .whenReleased(new ParallelCommandGroup(
                         new ShooterCommand(robot, Shooter.ShooterState.RESTING),
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
@@ -105,9 +96,6 @@ public class Zero2 extends LinearOpMode {
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                         .whenPressed(() -> Turret.turretOffset++);
-
-        driver.getGamepadButton(GamepadKeys.Button.TRIANGLE)
-                .whenPressed(new InstantCommand(() -> curvedDrive = !curvedDrive));
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
                 .whenPressed(new ParallelCommandGroup(
@@ -130,19 +118,18 @@ public class Zero2 extends LinearOpMode {
         timer.start();
         while(opModeIsActive()) {
             double forward = -gamepad1.left_stick_y, strafe = -gamepad1.left_stick_x, turn = -gamepad1.right_stick_x;
-            if (curvedDrive) {
-                // |power| = |stick|^driveExpo, same direction as the stick
-                double scale = Math.pow(Math.min(1, Math.hypot(forward, strafe)), driveExpo - 1);
-                forward *= scale;
-                strafe *= scale;
-                turn = curve(turn, turnExpo);
-            }
+//            if (curvedDrive) {
+//                // |power| = |stick|^driveExpo, same direction as the stick
+//                double scale = Math.pow(Math.min(1, Math.hypot(forward, strafe)), driveExpo - 1);
+//                forward *= scale;
+//                strafe *= scale;
+//                turn = curve(turn, turnExpo);
+//            }
             robot.follower.manual(forward, strafe, turn);
 
 //            if (timer.isMoreThan(parkTime)) ManualDrive.driveOrHold(robot.follower, drivePowers);
 //            else {robot.follower.manual(drivePowers);}
             MyTelem.addData("Alliance", Robot.alliance);
-            MyTelem.addData("curved drive", curvedDrive);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("Goal", Robot.goal);
             MyTelem.addData("turret state", RobotStates.turretState);
@@ -156,7 +143,6 @@ public class Zero2 extends LinearOpMode {
             MyTelem.addData("manual hood pos", hoodPos);
             MyTelem.addData("element mode", elementMode);
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
-            MyTelem.update();
             robot.update();
         }
 

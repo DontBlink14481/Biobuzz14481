@@ -1,10 +1,18 @@
 package org.firstinspires.ftc.teamcode.utils.constants.AutoConstants;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.pedropathing.config.Modifier;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Config
 public class AutoFollowConstants {
     public static long pathTimeoutMs = 1500, longPathTimeoutMs = 3000, cornerTimeoutMs = 1500;
     public static long flowerIntakeMs = 1250;
     public static long shotWaitMs = 0, firstShotWaitMs = 1500;
+    public static double longPathBrakeAggression = 0.8;
+
+    public static Modifier longPathBraking() {
+        return Constants.foresightConfig.brakeAggression.at(longPathBrakeAggression);
+    }
 }
