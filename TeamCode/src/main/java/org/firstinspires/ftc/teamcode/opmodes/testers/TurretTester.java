@@ -26,7 +26,7 @@ public class TurretTester extends LinearOpMode {
         Robot robot = new Robot(hardwareMap);
         RobotStates.turretState = Turret.TurretState.OFF;
         robot.turret.periodic();
-        robot.follower.setPose(new Pose(72, 72, 0));
+        robot.follower.setPose(new Pose(70.75, 70.75, 0));
         new ShooterCommand(robot, Shooter.ShooterState.OFF).schedule();
 
         waitForStart();

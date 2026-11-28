@@ -42,7 +42,7 @@ public class TestTele extends LinearOpMode {
         RobotStates.shooterState = Shooter.ShooterState.MANUAL;
         RobotStates.turretState = Turret.TurretState.SET;
 
-        robot.follower.setPose(new Pose(72, 72, 0));
+        robot.follower.setPose(new Pose(70.75, 70.75, 0));
 
         GamepadEx driver = new GamepadEx(gamepad1);
 

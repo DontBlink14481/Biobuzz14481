@@ -15,7 +15,7 @@ public class ResetPose extends LinearOpMode {
     @Override
     public void runOpMode(){
         Robot robot = new Robot(hardwareMap);
-        robot.follower.setPose(new Pose(72, 72, 0));
+        robot.follower.setPose(new Pose(70.75, 70.75, 0));
 
         waitForStart();
     }
