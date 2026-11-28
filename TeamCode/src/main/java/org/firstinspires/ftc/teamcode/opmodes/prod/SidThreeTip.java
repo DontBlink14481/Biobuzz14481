@@ -11,11 +11,13 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandGroupBase;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 import com.skeletonarmy.marrow.prompts.ValuePrompt;
 
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
@@ -43,7 +45,10 @@ public class SidThreeTip extends OpMode {
 
     CommandGroupBase auto;
     public static int shotCount = 4;
-    static final double DEFAULT_POLLEN_X = 24.0;
+    public static final double DEFAULT_POLLEN_X = 24.0;
+
+    public static double flowerBrakeAgression = 1.0;
+    public static double flowerBrakePower = 0.2;
 
     @Override
     public void init() {
@@ -157,23 +162,28 @@ public class SidThreeTip extends OpMode {
                 new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
                 new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path1(), cornerTimeoutMs),
-                new IntakeCommand(robot, Intake.IntakeState.OFF),
+//                new IntakeCommand(robot, Intake.IntakeState.OFF),
                 new FollowCommand(robot, Sid.path2(), longPathTimeoutMs).withFlowerOn(),
+//                new InstantCommand(() -> {
+//                    Constants.foresightConfig.brakeAggression.set(flowerBrakeAgression);
+//                    Constants.foresightConfig.maxBrakingPower.set(flowerBrakePower);
+//                }),
                 new ShootCommand(robot, shotCount),
                 new IntakeCommand(robot, Intake.IntakeState.IN),
-                new SequentialCommandGroup(
-                    new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
-                    new FollowCommand(robot, Sid.path4(), pathTimeoutMs),
-                    new FollowCommand(robot, Sid.path3(), pathTimeoutMs)
-                ).alongWith(new ShootCommand(robot, shotCount+1)),
+                new FollowCommand(robot, Sid.path3(), pathTimeoutMs)
+                    .alongWith(new ShootCommand(robot, shotCount+1)),
+//                new InstantCommand(() -> {
+//                    Constants.foresightConfig.brakeAggression.set(1.0);
+//                    Constants.foresightConfig.maxBrakingPower.set(0.2);
+//                }),
                 new FollowCommand(robot, Sid.path4(), pathTimeoutMs).withFlowerOff(),
                 new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path5(adjustedPoint5), pathTimeoutMs),
                 new IntakeCommand(robot, Intake.IntakeState.OFF),
-                new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs),
+                new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn(),
                 new ShootCommand(robot, shotCount+1),
                 new IntakeCommand(robot, Intake.IntakeState.IN),
-                new FollowCommand(robot, Sid.path7(), pathTimeoutMs).withFlowerOn(),
+                new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
                 new FollowCommand(robot, Sid.path8(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
