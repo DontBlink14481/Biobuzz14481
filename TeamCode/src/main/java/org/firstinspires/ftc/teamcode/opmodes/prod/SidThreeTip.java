@@ -61,7 +61,6 @@ public class SidThreeTip extends OpMode {
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = Turret.TurretState.SET;
-        Turret.turretOffset = 0;
         RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
@@ -74,7 +73,7 @@ public class SidThreeTip extends OpMode {
                         "Select an x for pollen line",
                         Double.class,
                         12.0,
-                        32.0,
+                        36.0,
                         DEFAULT_POLLEN_X,
                         0.5
                 )
@@ -139,7 +138,7 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path6(Pose adjustedPoint5) {
-            return Paths.line(adjustedPoint5, routePose(point6)).heading(Interpolator.piecewise().until(0.05, Interpolator.linear(routePose(point6, point6TurnFrom), routePose(point6))).until(1, Interpolator.constant(routePose(point6))));
+            return Paths.curve(adjustedPoint5, routePose(point6Control1), routePose(point6)).heading(Interpolator.piecewise().until(0.1, Interpolator.linear(routePose(point6, point6TurnFrom), routePose(point6))).until(1, Interpolator.constant(routePose(point6))));
         }
 
         public static Path path7() {
@@ -184,11 +183,11 @@ public class SidThreeTip extends OpMode {
                 new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn(),
                 new ShootCommand(robot, shotCount+1),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
-                new FollowCommand(robot, Sid.path7(), longPathTimeoutMs),
+                new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
-                new FollowCommand(robot, Sid.path8(), longPathTimeoutMs),
+                new FollowCommand(robot, Sid.path8(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
-                new FollowCommand(robot, Sid.path9(), longPathTimeoutMs).withFlowerOff()
+                new FollowCommand(robot, Sid.path9(), pathTimeoutMs).withFlowerOff()
         );
     }
 }

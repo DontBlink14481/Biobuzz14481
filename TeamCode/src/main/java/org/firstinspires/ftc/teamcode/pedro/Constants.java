@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.pedro;
 
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
@@ -18,6 +19,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+@Config
 public class Constants {
     public static Follower create(HardwareMap h) {
         return new Follower(
@@ -58,8 +60,8 @@ public class Constants {
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.2846234845312728);
                 Controller secondaryTranslationalForward = Controller.proportional(0.10516077225473017);
-                Controller primaryTranslationalLateral = Controller.proportional(0.5715101649600278);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.2111577349198719);
+                Controller primaryTranslationalLateral = Controller.proportional(0.2846234845312728);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.10516077225473017);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
