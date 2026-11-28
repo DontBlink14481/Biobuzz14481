@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.degreesPerTurretTooth;
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.targetAngleTesting;
 
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
@@ -24,6 +25,8 @@ public class Turret implements Subsystem {
     private final AnalogInput turretEncoder2;
 
     public static Pose pose = new Pose(0, 0, 0);
+
+    public static double turretOffset = 0;
 
     private double targetAngleRad = 0;
     private double manualPosition = 0.5;
@@ -68,7 +71,7 @@ public class Turret implements Subsystem {
             case CONTINUOUS:
                 break;
             case SET:
-                setAngle(targetAngleRad);
+                setAngle(targetAngleRad + Math.toRadians(turretOffset * degreesPerTurretTooth));
                 break;
             case TUNING:
                 setAngle(Math.toRadians(targetAngleTesting));

@@ -96,6 +96,12 @@ public class Zero2 extends LinearOpMode {
         operator.getGamepadButton(GamepadKeys.Button.TRIANGLE)
                 .whenPressed(new InstantCommand(() -> manualHood=!manualHood));
 
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                        .whenPressed(() -> Turret.turretOffset--);
+
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                        .whenPressed(() -> Turret.turretOffset++);
+
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
                 .whenPressed(new ParallelCommandGroup(
                         new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.ON),
@@ -140,6 +146,8 @@ public class Zero2 extends LinearOpMode {
             MyTelem.update();
             robot.update();
         }
+
+        Turret.turretOffset = 0;
         robot.stop();
     }
 }

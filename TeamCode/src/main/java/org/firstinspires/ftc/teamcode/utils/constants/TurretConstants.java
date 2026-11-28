@@ -13,6 +13,8 @@ public class TurretConstants {
         return 1.0 / (360.0 * posPerDeg);
     }
 
+    public static double degreesPerTurretTooth = 360.0 / 103;
+
     // zero is FORWARD rajveer don't fuck it up
     public static double encoderZeroVoltage = 0.9;
     public static double encoder2ZeroVoltage = 0;
