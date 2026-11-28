@@ -11,13 +11,12 @@ import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
-import com.seattlesolvers.solverslib.util.MathUtils;
 import com.skeletonarmy.marrow.TimerEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
@@ -37,14 +36,14 @@ import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 public class Zero2 extends LinearOpMode {
     public static double parkTime = 5;
     private boolean manualHood = false;
-    public static double driveExpo = 2;
-    public static double turnScale = 1.5;
-    public static double aimTol = 2;
+    public static double driveExpo = 2, turnExpo = 3;
+    public static boolean curvedDrive = false;
+    public static double turnScale = 3;
     public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
     public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
 
-    public static double curve(double input) {
-        return Math.copySign(Math.pow(Math.abs(input),driveExpo), input);
+    public static double curve(double input, double expo) {
+        return Math.copySign(Math.pow(Math.abs(input), expo), input);
     }
 
     @Override
@@ -58,6 +57,14 @@ public class Zero2 extends LinearOpMode {
         GamepadEx driver = new GamepadEx(gamepad1);
         GamepadEx operator=new GamepadEx(gamepad2);
 
+        RobotStates.shooterState = Shooter.ShooterState.RESTING;
+
+        operator.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(
+                new SequentialCommandGroup(
+                        new IntakeForTimeCommand(robot, 500)
+                )
+        );
+
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
@@ -67,30 +74,27 @@ public class Zero2 extends LinearOpMode {
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(new TurretCommand(robot, Turret.TurretState.SET))
-                .whenReleased(new TurretCommand(robot, Turret.TurretState.OFF));
+                .whenReleased(new TurretCommand(robot, Turret.TurretState.CENTER));
 
         operator.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenPressed(new ParallelCommandGroup(
-//                        new TurretCommand(robot, Turret.TurretState.SET),
                         new ConditionalCommand(
                                 new SequentialCommandGroup(
                                         new InstantCommand(() -> robot.shooter.setHoodPos(hoodPos)),
                                         new ShooterCommand(robot, Shooter.ShooterState.MANUAL)
                                 ),
-                                new ShooterCommand(robot, Shooter.ShooterState.AUTO),
+                                (
+                                    new ParallelCommandGroup(
+                                        new ShooterCommand(robot, Shooter.ShooterState.AUTO),
+                                        new ShootCommand(robot)
+                                    )
+                                ),
                                 () -> manualHood
                         )
                 ))
-                .whenHeld(new SequentialCommandGroup(
-                        new WaitUntilCommand(() -> Math.abs(MathUtils.normalizeRadians(
-                                robot.turret.getTargetAngle() - robot.turret.getAngle(), false)) < Math.toRadians(aimTol)),
-                        new ShootCommand(robot)
-                ))
                 .whenReleased(new ParallelCommandGroup(
-//                        new TurretCommand(robot, Turret.TurretState.OFF),
-                        new ShooterCommand(robot, Shooter.ShooterState.OFF),
-                        new IntakeCommand(robot, Intake.IntakeState.OFF),
-                        new InstantCommand(() -> robot.shooter.setTargetRPM(0))
+                        new ShooterCommand(robot, Shooter.ShooterState.RESTING),
+                        new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
 
         operator.getGamepadButton(GamepadKeys.Button.TRIANGLE)
@@ -101,6 +105,9 @@ public class Zero2 extends LinearOpMode {
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                         .whenPressed(() -> Turret.turretOffset++);
+
+        driver.getGamepadButton(GamepadKeys.Button.TRIANGLE)
+                .whenPressed(new InstantCommand(() -> curvedDrive = !curvedDrive));
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
                 .whenPressed(new ParallelCommandGroup(
@@ -122,14 +129,20 @@ public class Zero2 extends LinearOpMode {
         waitForStart();
         timer.start();
         while(opModeIsActive()) {
-            DrivePowers drivePowers = new DrivePowers(
-                    curve(driver.getLeftY()),
-                    curve(-driver.getLeftX()),
-                    Range.clip(curve(-driver.getRightX()) * turnScale, -1, 1));
+            double forward = -gamepad1.left_stick_y, strafe = -gamepad1.left_stick_x, turn = -gamepad1.right_stick_x;
+            if (curvedDrive) {
+                // |power| = |stick|^driveExpo, same direction as the stick
+                double scale = Math.pow(Math.min(1, Math.hypot(forward, strafe)), driveExpo - 1);
+                forward *= scale;
+                strafe *= scale;
+                turn = curve(turn, turnExpo);
+            }
+            robot.follower.manual(forward, strafe, turn);
 
-            if (timer.isMoreThan(parkTime)) ManualDrive.driveOrHold(robot.follower, drivePowers);
-            else {robot.follower.manual(drivePowers);}
+//            if (timer.isMoreThan(parkTime)) ManualDrive.driveOrHold(robot.follower, drivePowers);
+//            else {robot.follower.manual(drivePowers);}
             MyTelem.addData("Alliance", Robot.alliance);
+            MyTelem.addData("curved drive", curvedDrive);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("Goal", Robot.goal);
             MyTelem.addData("turret state", RobotStates.turretState);

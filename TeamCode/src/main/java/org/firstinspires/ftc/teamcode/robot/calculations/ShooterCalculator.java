@@ -12,19 +12,19 @@ public class ShooterCalculator {
     private static final double GRAVITY = 386.09;
     private static final double DT = 0.002;
 
-    public static double speedPerRPM = 0.0759;
+    public static double speedPerRPM = 0.07539;
     public static double lift = -0.000307;
     public static double drag = 0.001077;
     public static double launchHeight = 10.9;
 
-    public static double angle60 = 69.35, angle66 = 71.79, angle71 = 73.55;
+    public static double angle60 = 70.49, angle66 = 72.82, angle71 = 73.55;
     private static final double[] POLLEN_DISTANCE = {30, 40, 50, 60, 70};
     private static final double[] POLLEN_HOOD = {0.66, 0.63, 0.60, 0.60, 0.60};
 
 
     private static final double[] NECTAR_DISTANCE = {30, 40, 50, 60};
     private static final double[] NECTAR_HOOD = {0.75, 0.71, 0.71, 0.60};
-    private static final double[] NECTAR_RPM = {3000, 3200, 3240, 3200};
+    private static final double[] NECTAR_RPM = {3050, 3250, 3255, 3225};
 
     public static double distance(Pose turretPose, Pose goalPose) {
         return Math.hypot(goalPose.x() - turretPose.x(), goalPose.y() - turretPose.y());

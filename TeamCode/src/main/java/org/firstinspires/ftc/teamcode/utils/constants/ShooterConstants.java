@@ -4,7 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public class ShooterConstants {
-    public static double restingRPM = 2200;
+    public static double restingRPM = 2800;
     public static double maxRPM = 6000;
     public static double rpmTolerance = 50;
     public static double kF = 0;
