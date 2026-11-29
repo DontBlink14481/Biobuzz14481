@@ -4,6 +4,8 @@ import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.util.Range;
 
+import java.util.Arrays;
+
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
 @Config
@@ -26,6 +28,9 @@ public class ShooterCalculator {
     private static final double[] NECTAR_HOOD = {0.75, 0.71, 0.71, 0.60};
     private static final double[] NECTAR_RPM = {3050, 3250, 3255, 3225};
 
+    private static final double TABLE_MIN = 15, TABLE_MAX = 130, TABLE_STEP = 5;
+    private static double[] rpmTable, tableKey;
+
     public static double distance(Pose turretPose, Pose goalPose) {
         return Math.hypot(goalPose.x() - turretPose.x(), goalPose.y() - turretPose.y());
     }
@@ -46,20 +51,48 @@ public class ShooterCalculator {
             return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
         }
 
-        double h = ShooterConstants.goalHeightInches - launchHeight;
+        if (rpmTable == null || !Arrays.equals(tableKey, tableKey())) buildTable();
+
+        double rpm;
+        if (d < TABLE_MIN || d > TABLE_MAX) {
+            rpm = solveRPM(d);
+        } else {
+            double index = (d - TABLE_MIN) / TABLE_STEP;
+            int i = Math.min((int) index, rpmTable.length - 2);
+            rpm = rpmTable[i] + (index - i) * (rpmTable[i + 1] - rpmTable[i]);
+        }
+        if (Double.isNaN(rpm)) return CalculationResult.invalid(turretAngleRad);
+
         double hood = lookup(POLLEN_DISTANCE, POLLEN_HOOD, d);
-        double theta = Math.toRadians(launchAngle(hood));
+        return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
+    }
+
+    // runs the flight sim at every TABLE_STEP inches so the loop only interpolates
+    public static void buildTable() {
+        int n = (int) Math.round((TABLE_MAX - TABLE_MIN) / TABLE_STEP) + 1;
+        rpmTable = new double[n];
+        for (int i = 0; i < n; i++) rpmTable[i] = solveRPM(TABLE_MIN + i * TABLE_STEP);
+        tableKey = tableKey();
+    }
+
+    private static double[] tableKey() {
+        return new double[]{speedPerRPM, lift, drag, launchHeight, angle60, angle66, angle71,
+                ShooterConstants.goalHeightInches, ShooterConstants.maxRPM};
+    }
+
+    private static double solveRPM(double d) {
+        double h = ShooterConstants.goalHeightInches - launchHeight;
+        double theta = Math.toRadians(launchAngle(lookup(POLLEN_DISTANCE, POLLEN_HOOD, d)));
 
         // (monotomic function so we can binary search) the ball's height at the goal goes up with launch speed, so bisect on rpm
         double low = 0, high = ShooterConstants.maxRPM;
-        if (heightAt(high * speedPerRPM, theta, d) < h) return CalculationResult.invalid(turretAngleRad);
-        for (int i = 0; i < 16; i++) {
+        if (heightAt(high * speedPerRPM, theta, d) < h) return Double.NaN;
+        for (int i = 0; i < 12; i++) {
             double mid = (low + high) / 2;
             if (heightAt(mid * speedPerRPM, theta, d) < h) low = mid;
             else high = mid;
         }
-
-        return new CalculationResult(hoodToAngle(hood), turretAngleRad, high, true);
+        return high;
     }
 
     // Shooter turns this angle back into the hood position
@@ -90,7 +123,7 @@ public class ShooterCalculator {
         double x = 0, y = 0;
         double vx = v0 * Math.cos(theta), vy = v0 * Math.sin(theta);
         while (x < d) {
-            double speed = Math.hypot(vx, vy);
+            double speed = Math.sqrt(vx * vx + vy * vy);
             double ax = -lift * v0 * vy - drag * speed * vx;
             double ay = -GRAVITY + lift * v0 * vx - drag * speed * vy;
             x += vx * DT;

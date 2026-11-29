@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.skeletonarmy.marrow.zones.PolygonZone;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
@@ -71,6 +72,7 @@ public class Robot {
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
         shooter.setNectarModeSupplier(intake::inNectarMode);
+        ShooterCalculator.buildTable();
         blocker = new Blocker(hardwareMap);
         flowerIntake = new FlowerIntake(hardwareMap);
 

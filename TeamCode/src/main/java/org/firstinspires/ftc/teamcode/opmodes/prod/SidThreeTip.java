@@ -12,7 +12,9 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandGroupBase;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 import com.skeletonarmy.marrow.prompts.ValuePrompt;
@@ -22,6 +24,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
@@ -138,7 +141,7 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path6(Pose adjustedPoint5) {
-            return Paths.curve(adjustedPoint5, routePose(point6Control1), routePose(point6)).heading(Interpolator.piecewise().until(0.1, Interpolator.linear(routePose(point6, point6TurnFrom), routePose(point6))).until(1, Interpolator.constant(routePose(point6)))).with(longPathBraking());
+            return Paths.line(adjustedPoint5, routePose(point6)).heading(Interpolator.piecewise().until(0.1, Interpolator.linear(routePose(point6, point6TurnFrom), routePose(point6))).until(1, Interpolator.constant(routePose(point6)))).with(longPathBraking());
         }
 
         public static Path path7() {
@@ -150,7 +153,7 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path9() {
-            return Paths.line(routePose(point8), routePose(point9)).tangent();
+            return Paths.line(routePose(point8), routePose(point9)).constant(routePose(point9)).with(longPathBraking());
         }
     }
 
@@ -163,12 +166,15 @@ public class SidThreeTip extends OpMode {
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path1(), cornerTimeoutMs),
 //                new IntakeCommand(robot, Intake.IntakeState.OFF),
-                new FollowCommand(robot, Sid.path2(), longPathTimeoutMs).withFlowerOn(),
+                new FollowCommand(robot, Sid.path2(), longPathTimeoutMs),
 //                new InstantCommand(() -> {
 //                    Constants.foresightConfig.brakeAggression.set(flowerBrakeAgression);
 //                    Constants.foresightConfig.maxBrakingPower.set(flowerBrakePower);
 //                }),
-                new ShootCommand(robot, shotCount),
+                new ParallelCommandGroup(
+                    new ShootCommand(robot, shotCount),
+                    new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.ON)
+                ),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount+2),
@@ -179,15 +185,17 @@ public class SidThreeTip extends OpMode {
                 new FollowCommand(robot, Sid.path4(), pathTimeoutMs).withFlowerOff(),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path5(adjustedPoint5), pathTimeoutMs),
+                new WaitCommand(500),
 //                new IntakeCommand(robot, Intake.IntakeState.OFF),
                 new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn(),
+                new WaitCommand(500),
                 new ShootCommand(robot, shotCount+1),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
                 new FollowCommand(robot, Sid.path8(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
-                new FollowCommand(robot, Sid.path9(), pathTimeoutMs).withFlowerOff()
+                new FollowCommand(robot, Sid.path9(), longPathTimeoutMs).withFlowerOff()
         );
     }
 }
