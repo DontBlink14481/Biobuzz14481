@@ -131,7 +131,9 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path2() {
-            return Paths.curve(routePose(point1), routePose(point2Control1), routePose(point2Control2), routePose(point2)).heading(Interpolator.piecewise().until(0.2, Interpolator.linear(routePose(point2, point2TurnFrom), routePose(point2, point2TurnTo))).until(1, Interpolator.tangent)).with(longPathBraking());
+            return turnThenTangent(Paths.curve(routePose(point1), routePose(point2Control1),
+                    routePose(point2Control2), routePose(point2)), point2TurnFrom, 0.2)
+                    .with(longPathBraking());
         }
 
         public static Path path3() {
@@ -139,7 +141,7 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path4() {
-            return Paths.line(routePose(point3), routePose(point4)).reverseTangent();
+            return Paths.line(routePose(point3), routePose(point4)).constant(routePose(point4));
         }
 
         public static Path path5(Pose adjustedPoint5) {
@@ -151,7 +153,8 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path path7() {
-            return Paths.curve(routePose(point6), routePose(point7Control1), routePose(point7)).tangent();
+            return turnThenTangent(Paths.curve(routePose(point6), routePose(point7Control1),
+                    routePose(point7)), point6.headingDeg, 0.1);
         }
 
         public static Path path8() {
@@ -160,6 +163,13 @@ public class SidThreeTip extends OpMode {
 
         public static Path path9() {
             return Paths.line(routePose(point8), routePose(point9)).constant(routePose(point9)).with(longPathBraking());
+        }
+
+        private static Path turnThenTangent(Path path, double fromDeg, double until) {
+            double tangentHeading = path.curve.tangent(path.curve.parameter(until)).theta();
+            return path.heading(Interpolator.piecewise()
+                    .until(until, Interpolator.linear(Math.toRadians(fromDeg), tangentHeading))
+                    .until(1, Interpolator.tangent));
         }
     }
 
