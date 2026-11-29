@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.TimerEx;
@@ -72,9 +73,9 @@ public class Zero2 extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
-        operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-                .whenPressed(new TurretCommand(robot, Turret.TurretState.SET))
-                .whenReleased(new TurretCommand(robot, Turret.TurretState.CENTER));
+        new Trigger(() -> isStarted() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
+                .whenActive(new TurretCommand(robot, Turret.TurretState.SET))
+                .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
 
         operator.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenPressed(
