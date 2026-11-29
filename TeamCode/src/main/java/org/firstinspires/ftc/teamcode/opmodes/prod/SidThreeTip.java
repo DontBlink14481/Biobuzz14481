@@ -193,7 +193,7 @@ public class SidThreeTip extends OpMode {
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path5(adjustedPoint5), pathTimeoutMs),
                 new WaitCommand(250),
-//                new IntakeCommand(robot, Intake.IntakeState.OFF),
+                new IntakeCommand(robot, Intake.IntakeState.OFF),
                 new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn(),
                 new WaitCommand(250),
                 new ShootCommand(robot, shotCount+1),
