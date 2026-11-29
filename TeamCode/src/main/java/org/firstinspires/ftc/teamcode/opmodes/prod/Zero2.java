@@ -88,8 +88,8 @@ public class Zero2 extends LinearOpMode {
         operator.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenPressed(
                         new ParallelCommandGroup(
-                            new ShooterCommand(robot, Shooter.ShooterState.AUTO),
-                            new ShootCommand(robot)
+                                new ShooterCommand(robot, Shooter.ShooterState.AUTO),
+                                new ShootCommand(robot)
                         )
                 )
                 .whenReleased(new ParallelCommandGroup(
@@ -101,10 +101,10 @@ public class Zero2 extends LinearOpMode {
                 .whenPressed(new InstantCommand(() -> manualHood=!manualHood));
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
-                        .whenPressed(() -> Turret.turretOffset--);
+                .whenPressed(() -> Turret.turretOffset--);
 
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
-                        .whenPressed(() -> Turret.turretOffset++);
+                .whenPressed(() -> Turret.turretOffset++);
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
                 .whenPressed(new ParallelCommandGroup(
@@ -125,10 +125,14 @@ public class Zero2 extends LinearOpMode {
         while(opModeInInit()) {
             allianceSelection.update();
             MyTelem.addData("Alliance", Robot.alliance);
+            MyTelem.addData("start pose", startPose); // CHANGED: shows the pose carried over from auto / last run
             MyTelem.update();
         }
 
         waitForStart();
+        // CHANGED: set the carried-over pose again. Creating the OctoQuad localizer resets it, and the
+        // setPose right after new Robot() can get lost while that reset is still happening.
+        robot.follower.setPose(startPose);
         timer.start();
         while(opModeIsActive()) {
             double forward = -gamepad1.left_stick_y, strafe = -gamepad1.left_stick_x, turn = -gamepad1.right_stick_x;
