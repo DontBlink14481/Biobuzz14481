@@ -66,6 +66,10 @@ public class ShooterCalculator {
         if (Double.isNaN(rpm)) return CalculationResult.invalid(turretAngleRad);
 
         double hood = lookup(POLLEN_DISTANCE, POLLEN_HOOD, d);
+
+        if(d >= 100){
+            return new CalculationResult(0.6, turretAngleRad, 3000, true);
+        }
         return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
     }
 

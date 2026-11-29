@@ -11,7 +11,7 @@ public class SidPoses {
     public static DashPose start = new DashPose(40, 16, 180);
     public static DashPose measuredStart = new DashPose(41.25, 18.15, 180);
 
-    public static DashPose point1 = new DashPose(7, 4.5, 180);
+    public static DashPose point1 = new DashPose(4, 4.5, 180);
 //    public static DashPose point1Control1 = new DashPose(40, 14);
 //    public static DashPose point1Control2 = new DashPose(15.5, 2.16);
     public static double point1TurnFrom = 180, point1TurnMid = 205, point1TurnTo = 180;
@@ -31,13 +31,13 @@ public class SidPoses {
     public static DashPose point6Control1 = new DashPose(28, 14);
     public static double point6TurnFrom = 180;
 
-    public static DashPose point7 = new DashPose(12, 48, 180);
-    public static DashPose point7Control1 = new DashPose(28, 48);
+    public static DashPose point7 = new DashPose(13, 48, 180);
+    public static DashPose point7Control1 = new DashPose(36, 48);
 
     public static DashPose point8 = new DashPose(36, 14, 90);
     public static DashPose point8Control1 = new DashPose(30, 46);
 
-    public static DashPose point9 = new DashPose(15, 100, 104.9951);
+    public static DashPose point9 = new DashPose(15, 94, 104.9951);
 
     public static Pose routePose(DashPose point) {
         return routePose(point, point.headingDeg);

@@ -14,6 +14,7 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import com.seattlesolvers.solverslib.trajectory.constraint.CentripetalAccelerationConstraint;
 import com.skeletonarmy.marrow.TimerEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.robot.Robot;
@@ -59,11 +60,11 @@ public class Zero2 extends LinearOpMode {
         GamepadEx operator=new GamepadEx(gamepad2);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
-        RobotStates.turretState = RobotStates.CRTurret ? Turret.TurretState.HOMING : Turret.TurretState.SET;
+        RobotStates.turretState = Turret.TurretState.CONTINUOUS;
 
         operator.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(
                 new SequentialCommandGroup(
-                        new IntakeForTimeCommand(robot, 500)
+                        new IntakeForTimeCommand(robot, 500, true)
                 )
         );
 
@@ -75,8 +76,14 @@ public class Zero2 extends LinearOpMode {
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
         new Trigger(() -> isStarted() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
-                .whenActive(new TurretCommand(robot, Turret.TurretState.SET))
+                .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
                 .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
+//
+//        operator.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+//                new TurretCommand(robot, Turret.TurretState.CONTINUOUS)
+//        ).whenReleased(
+//                new TurretCommand(robot, Turret.TurretState.CENTER)
+//        );
 
         operator.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenPressed(
@@ -108,6 +115,11 @@ public class Zero2 extends LinearOpMode {
                         new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.OFF),
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .whenPressed(() -> robot.follower.setPose(new Pose(6.25,6.25,0 )));
+
+
+//        driver.getGamepadButton()
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while(opModeInInit()) {
@@ -147,7 +159,7 @@ public class Zero2 extends LinearOpMode {
             MyTelem.addData("element mode", elementMode);
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
             robot.update();
-            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.SET;
+//            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.CONTINUOUS;
         }
 
         Turret.turretOffset = 0;

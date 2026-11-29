@@ -10,16 +10,15 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.seattlesolvers.solverslib.command.CommandGroupBase;
-import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 import com.skeletonarmy.marrow.prompts.ValuePrompt;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
@@ -47,12 +46,14 @@ public class SidThreeTip extends OpMode {
     AllianceSelection allianceSelection;
     Prompter prompter;
 
-    CommandGroupBase auto;
+    Command auto;
     public static int shotCount = 4;
     public static final double DEFAULT_POLLEN_X = 24.0;
 
     public static double flowerBrakeAgression = 1.0;
     public static double flowerBrakePower = 0.2;
+
+    public static long parkThresholdMs = 2000;
 
     @Override
     public void init() {
@@ -67,7 +68,7 @@ public class SidThreeTip extends OpMode {
         RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
-        Constants.foresightConfig.brakeAggression.set(0.8);
+//        Constants.foresightConfig.brakeAggression.set(0.8);
 
         prompter = new Prompter(this);
         allianceSelection = new AllianceSelection(this, prompter);
@@ -173,12 +174,12 @@ public class SidThreeTip extends OpMode {
         }
     }
 
-    CommandGroupBase buildAuto() {
+    Command buildAuto() {
         double pollenX = prompter.getOrDefault("pollenX", DEFAULT_POLLEN_X);
         Pose adjustedPoint5 = routePose(new DashPose(pollenX + 4, point5.y, point5.headingDeg));
 
         return new SequentialCommandGroup(
-                new TurretCommand(robot, Turret.TurretState.SET),
+                new TurretCommand(robot, Turret.TurretState.CONTINUOUS),
                 new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path1(), cornerTimeoutMs),
@@ -193,7 +194,7 @@ public class SidThreeTip extends OpMode {
                     new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.ON)
                 ),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
-                new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
+                new FollowCommand(robot, Sid.path3(), 1500),
                 new ShootCommand(robot, shotCount+2),
 //                new InstantCommand(() -> {
 //                    Constants.foresightConfig.brakeAggression.set(1.0);
@@ -201,18 +202,29 @@ public class SidThreeTip extends OpMode {
 //                }),
                 new FollowCommand(robot, Sid.path4(), pathTimeoutMs).withFlowerOff(),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
-                new FollowCommand(robot, Sid.path5(adjustedPoint5), pathTimeoutMs),
-                new WaitCommand(250),
-                new IntakeCommand(robot, Intake.IntakeState.OFF),
-                new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn(),
-                new WaitCommand(250),
+                new FollowCommand(robot, Sid.path5(adjustedPoint5), 1750),
+                new ParallelCommandGroup(
+                    new SequentialCommandGroup(
+                            new WaitCommand(250),
+                            new IntakeCommand(robot, Intake.IntakeState.OFF)
+                    ),
+                    new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn()
+                ),
+                new WaitUntilCommand(robot.turret::atAngle).withTimeout(1500),
                 new ShootCommand(robot, shotCount+1),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
                 new FollowCommand(robot, Sid.path8(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
-                new FollowCommand(robot, Sid.path9(), longPathTimeoutMs).withFlowerOff()
+                new FollowCommand(robot, Sid.path9(), longPathTimeoutMs).withFlowerOn(),
+                new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.OFF)
+        ).withTimeout(30000 - parkThresholdMs)
+        .andThen(
+                new FollowCommand(
+                        robot,
+                        Paths.line(Robot.pose, routePose(point9)).constant(routePose(point9)),
+                        parkThresholdMs)
         );
     }
 }
