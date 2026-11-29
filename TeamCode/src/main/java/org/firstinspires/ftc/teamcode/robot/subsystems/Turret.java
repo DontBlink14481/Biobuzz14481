@@ -197,8 +197,9 @@ public class Turret implements Subsystem {
             }
             // error = target - angle, wrapped to +-180
             double error = MathUtils.normalizeRadians(radians - getAngle(), false);
-            // power = PID + kF * sign(error) outside 1 deg
-            double friction = Math.abs(error) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(error) : 0;
+            // power = PID + kF * sign(error) outside 1 deg, kF per direction
+            double kF = error > 0 ? NewTurretStuffConstants.kFLeft : NewTurretStuffConstants.kFRight;
+            double friction = Math.abs(error) > Math.toRadians(1) ? kF * Math.signum(error) : 0;
             setPower(crPID.calculate(0, error) + friction);
             return;
         }

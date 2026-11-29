@@ -15,8 +15,8 @@ import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 @TeleOp(name = "CR Turret 4 Auto Tune")
 public class CRTurretAutoTune extends LinearOpMode {
     private static final double STEP_A = -90, STEP_B = 0, STEP_MS = 1500, SETTLE_DEG = 1.5, MAX_OVERSHOOT_DEG = 2.5;
-    private static final double[] KP = {0.5, 0.75, 1.1, 1.7, 2.5, 3.8, 5.7, 8.5};
-    private static final double[] KD = {0, 0.02, 0.05, 0.1, 0.15, 0.25};
+    private static final double[] KP = {0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0};
+    private static final double[] KD = {0, 0.01, 0.02, 0.03, 0.05, 0.08};
 
     private Robot robot;
     private String phase = "", results = "", log = "";
@@ -43,10 +43,11 @@ public class CRTurretAutoTune extends LinearOpMode {
         }
 
         NewTurretStuffConstants.kI = 0;
-        double kF = Math.max(breakaway(1), breakaway(-1));
+        double kFLeft = breakaway(1), kFRight = breakaway(-1);
         if (!opModeIsActive()) return;
-        NewTurretStuffConstants.kF = kF;
-        results = String.format("kF %.3f", kF);
+        NewTurretStuffConstants.kFLeft = kFLeft;
+        NewTurretStuffConstants.kFRight = kFRight;
+        results = String.format("kF left %.3f, right %.3f", kFLeft, kFRight);
 
         NewTurretStuffConstants.kD = 0;
         NewTurretStuffConstants.kP = KP[0];
@@ -99,7 +100,8 @@ public class CRTurretAutoTune extends LinearOpMode {
             tick();
             robot.turret.periodic();
             MyTelem.addLine("put these in NewTurretStuffConstants:");
-            MyTelem.addData("kF", NewTurretStuffConstants.kF);
+            MyTelem.addData("kFLeft", NewTurretStuffConstants.kFLeft);
+            MyTelem.addData("kFRight", NewTurretStuffConstants.kFRight);
             MyTelem.addData("kP", NewTurretStuffConstants.kP);
             MyTelem.addData("kI", 0);
             MyTelem.addData("kD", NewTurretStuffConstants.kD);

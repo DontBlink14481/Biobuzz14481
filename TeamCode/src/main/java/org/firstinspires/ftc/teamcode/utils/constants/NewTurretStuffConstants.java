@@ -11,7 +11,7 @@ public class NewTurretStuffConstants {
     public static double kP = 0.5;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kF = 0.12954523296;
+    public static double kFLeft = 0.162, kFRight = 0.162;
 
     public static double crMaxPower = 1;
 
