@@ -12,6 +12,10 @@ public class NewTurretStuffConstants {
     public static double kI = 0;
     public static double kD = 0;
     public static double kFLeft = 0.162, kFRight = 0.162;
+    public static boolean kFByAngle = false;
+    public static double[] kFAngleDeg = {-90, -45, 0, 45, 90};
+    public static double[] kFLeftByAngle = {0.162, 0.162, 0.162, 0.162, 0.162};
+    public static double[] kFRightByAngle = {0.162, 0.162, 0.162, 0.162, 0.162};
 
     public static double crMaxPower = 1;
 

@@ -197,14 +197,27 @@ public class Turret implements Subsystem {
             }
             // error = target - angle, wrapped to +-180
             double error = MathUtils.normalizeRadians(radians - getAngle(), false);
-            // power = PID + kF * sign(error) outside 1 deg, kF per direction
-            double kF = error > 0 ? NewTurretStuffConstants.kFLeft : NewTurretStuffConstants.kFRight;
+            // power = PID + kF * sign(error) outside 1 deg, kF per direction (and per angle if kFByAngle)
+            double kF = kF(error > 0);
             double friction = Math.abs(error) > Math.toRadians(1) ? kF * Math.signum(error) : 0;
             setPower(crPID.calculate(0, error) + friction);
             return;
         }
 
         setPosition(TurretConstants.forwardPos + Math.toDegrees(radians) * TurretConstants.posPerDeg);
+    }
+
+    // kF at the current angle, linear between the kFAngleDeg points
+    private double kF(boolean left) {
+        if (!NewTurretStuffConstants.kFByAngle) return left ? NewTurretStuffConstants.kFLeft : NewTurretStuffConstants.kFRight;
+        double[] angles = NewTurretStuffConstants.kFAngleDeg;
+        double[] kF = left ? NewTurretStuffConstants.kFLeftByAngle : NewTurretStuffConstants.kFRightByAngle;
+        double deg = Math.toDegrees(getAngle());
+        if (deg <= angles[0]) return kF[0];
+        for (int i = 1; i < angles.length; i++) {
+            if (deg <= angles[i]) return kF[i - 1] + (deg - angles[i - 1]) / (angles[i] - angles[i - 1]) * (kF[i] - kF[i - 1]);
+        }
+        return kF[kF.length - 1];
     }
 
     public void setPower(double power) {
