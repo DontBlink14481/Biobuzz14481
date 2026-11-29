@@ -28,7 +28,7 @@ public class ShooterCalculator {
     private static final double[] NECTAR_HOOD = {0.75, 0.71, 0.71, 0.60};
     private static final double[] NECTAR_RPM = {3050, 3250, 3255, 3225};
 
-    private static final double TABLE_MIN = 15, TABLE_MAX = 130, TABLE_STEP = 5;
+    private static final double TABLE_MIN = 24, TABLE_MAX = 130, TABLE_STEP = 2;
     private static double[] rpmTable, tableKey;
 
     public static double distance(Pose turretPose, Pose goalPose) {
@@ -67,7 +67,6 @@ public class ShooterCalculator {
         return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
     }
 
-    // runs the flight sim at every TABLE_STEP inches so the loop only interpolates
     public static void buildTable() {
         int n = (int) Math.round((TABLE_MAX - TABLE_MIN) / TABLE_STEP) + 1;
         rpmTable = new double[n];
@@ -95,7 +94,6 @@ public class ShooterCalculator {
         return high;
     }
 
-    // Shooter turns this angle back into the hood position
     private static double hoodToAngle(double hood) {
         double min = Math.toRadians(ShooterConstants.hoodMinDeg);
         double max = Math.toRadians(ShooterConstants.hoodMaxDeg);
@@ -118,7 +116,6 @@ public class ShooterCalculator {
 
     // a_x = -lift*v0*v_y - drag*|v|*v_x
     // a_y = -g + lift*v0*v_x - drag*|v|*v_y
-    // height above the launch point when the ball has gone d inches forward
     private static double heightAt(double v0, double theta, double d) {
         double x = 0, y = 0;
         double vx = v0 * Math.cos(theta), vy = v0 * Math.sin(theta);

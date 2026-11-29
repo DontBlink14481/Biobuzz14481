@@ -146,7 +146,7 @@ public class ForesightTunerV2 extends Procedure {
             return runOpMode(opMode);
         } catch (RuntimeException e) {
             abort(opMode.name + " failed: " + e.getMessage());
-            throw e; // not reached: abort() throws
+            throw e;
         }
     }
 
@@ -723,7 +723,6 @@ class HeadingTuner extends TuningOpMode<Double> {
                 x.toArray(new Double[0]),
                 y.toArray(new Double[0])
         );
-        // With fewer than two samples between 10% and 80% the slope is NaN, which `== 0` let through.
         if (x.size() < 2 || !Double.isFinite(linReg[1]) || linReg[1] >= 0) {
             throw new IllegalArgumentException("Failed calibration: only " + x.size()
                     + " samples while the robot sped up.");
@@ -1205,7 +1204,6 @@ class ForwardTranslational extends TuningOpMode<List<Double>> {
                 x.toArray(new Double[0]),
                 y.toArray(new Double[0])
         );
-        // With fewer than two samples between 10% and 80% the slope is NaN, which `== 0` let through.
         if (x.size() < 2 || !Double.isFinite(linReg[1]) || linReg[1] >= 0) {
             throw new IllegalArgumentException("Failed calibration: only " + x.size()
                     + " samples while the robot sped up.");
@@ -1328,7 +1326,6 @@ class StrafeTranslational extends TuningOpMode<List<Double>> {
                 x.toArray(new Double[0]),
                 y.toArray(new Double[0])
         );
-        // With fewer than two samples between 10% and 80% the slope is NaN, which `== 0` let through.
         if (x.size() < 2 || !Double.isFinite(linReg[1]) || linReg[1] >= 0) {
             throw new IllegalArgumentException("Failed calibration: only " + x.size()
                     + " samples while the robot sped up.");

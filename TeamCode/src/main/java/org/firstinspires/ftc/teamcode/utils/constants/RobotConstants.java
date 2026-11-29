@@ -7,7 +7,6 @@ import org.firstinspires.ftc.teamcode.utils.DashPose;
 
 @Config
 public class RobotConstants {
-
     public static double robotWidth = 13.5;
     public static double robotLength = 13.5;
 

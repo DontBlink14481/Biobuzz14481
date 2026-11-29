@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 
 @Config
 public class RobotStates {
+    public static boolean CRTurret = true;
     public static Robot.PedroState pedroState;
     public static Turret.TurretState turretState;
     public static Shooter.ShooterState shooterState;

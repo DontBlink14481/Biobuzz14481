@@ -26,6 +26,7 @@ import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCo
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
@@ -63,10 +64,10 @@ public class SidThreeTip extends OpMode {
         robot.follower.setPose(routePose(start));
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
-        RobotStates.turretState = Turret.TurretState.SET;
         RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
+        Constants.foresightConfig.brakeAggression.set(0.8);
 
         prompter = new Prompter(this);
         allianceSelection = new AllianceSelection(this, prompter);
@@ -81,6 +82,8 @@ public class SidThreeTip extends OpMode {
                         0.5
                 )
         );
+
+        RobotStates.turretState = RobotStates.CRTurret ? Turret.TurretState.HOMING : Turret.TurretState.RIGHTSIDE;
     }
 
     @Override
@@ -88,12 +91,15 @@ public class SidThreeTip extends OpMode {
         allianceSelection.update();
         if (auto == null && prompter.isCompleted()) auto = buildAuto();
 
+        robot.clearBulkCache();
         robot.updatePose();
         robot.turret.periodic();
+        if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
         robot.flowerIntake.periodic();
 
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
+        if (RobotStates.CRTurret) MyTelem.addData("Turret homed", robot.turret.isHomed());
         MyTelem.update();
     }
 
@@ -162,6 +168,7 @@ public class SidThreeTip extends OpMode {
         Pose adjustedPoint5 = routePose(new DashPose(pollenX + 4, point5.y, point5.headingDeg));
 
         return new SequentialCommandGroup(
+                new TurretCommand(robot, Turret.TurretState.SET),
                 new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path1(), cornerTimeoutMs),
@@ -185,10 +192,10 @@ public class SidThreeTip extends OpMode {
                 new FollowCommand(robot, Sid.path4(), pathTimeoutMs).withFlowerOff(),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path5(adjustedPoint5), pathTimeoutMs),
-                new WaitCommand(500),
+                new WaitCommand(250),
 //                new IntakeCommand(robot, Intake.IntakeState.OFF),
                 new FollowCommand(robot, Sid.path6(adjustedPoint5), longPathTimeoutMs).withFlowerOn(),
-                new WaitCommand(500),
+                new WaitCommand(250),
                 new ShootCommand(robot, shotCount+1),
 //                new IntakeCommand(robot, Intake.IntakeState.IN),
                 new FollowCommand(robot, Sid.path7(), pathTimeoutMs),

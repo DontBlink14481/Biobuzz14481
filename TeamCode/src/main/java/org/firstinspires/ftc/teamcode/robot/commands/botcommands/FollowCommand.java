@@ -7,6 +7,7 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
@@ -16,7 +17,7 @@ public class FollowCommand extends SequentialCommandGroup {
 
     public FollowCommand(Robot robot, Path path, long timeoutMs) {
         super(
-                new InstantCommand(() -> robot.blocker.setState(Blocker.BlockerState.BLOCKED)),
+                new BlockerCommand(robot, Blocker.BlockerState.BLOCKED),
                 new FollowPathCommand(robot.follower, path).withTimeout(timeoutMs)
         );
         this.robot = robot;
