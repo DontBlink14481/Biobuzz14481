@@ -20,5 +20,6 @@ public class ShooterConstants {
     public static double speedPerRPM = 0.076;
     public static double hoodScalar = 0.72;
     public static double distanceOffset = -1.25;
+    public static double pollenAimDepth = 4; // inches
 
 }

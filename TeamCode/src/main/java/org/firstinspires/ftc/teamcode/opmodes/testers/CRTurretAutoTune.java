@@ -43,7 +43,7 @@ public class CRTurretAutoTune extends LinearOpMode {
         }
 
         NewTurretStuffConstants.kI = 0;
-        double kF = 0.8 * Math.min(breakaway(1), breakaway(-1));
+        double kF = Math.max(breakaway(1), breakaway(-1));
         if (!opModeIsActive()) return;
         NewTurretStuffConstants.kF = kF;
         results = String.format("kF %.3f", kF);
@@ -60,12 +60,14 @@ public class CRTurretAutoTune extends LinearOpMode {
             double[] r = stepPair();
             if (!opModeIsActive()) return;
             log += String.format("kP %.2f: %.1f/%.0f  ", kP, r[0], r[1]);
-            if (r[0] > MAX_OVERSHOOT_DEG || r[1] >= STEP_MS) {
+            if (r[0] > MAX_OVERSHOOT_DEG) {
                 nextKP = kP;
                 break;
             }
-            bestKP = kP;
-            bestSettle = r[1];
+            if (r[1] <= bestSettle) {
+                bestKP = kP;
+                bestSettle = r[1];
+            }
         }
 
         double bestKD = 0;

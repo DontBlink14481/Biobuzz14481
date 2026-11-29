@@ -51,6 +51,8 @@ public class ShooterCalculator {
             return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
         }
 
+        d += ShooterConstants.pollenAimDepth;
+
         if (rpmTable == null || !Arrays.equals(tableKey, tableKey())) buildTable();
 
         double rpm;
