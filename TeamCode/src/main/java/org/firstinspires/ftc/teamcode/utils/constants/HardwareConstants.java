@@ -10,8 +10,7 @@ public class HardwareConstants {
     public static String lb = "lb";
     public static String rf = "rf";
     public static String rb = "rb";
-    public static String octoquad = "octoquad";
-
+    public static String pinpoint = "pinpoint";
     // Intake
     public static String intake = "intake";
     public static String transfer = "transfer";

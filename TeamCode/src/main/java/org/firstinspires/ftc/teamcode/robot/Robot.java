@@ -63,10 +63,14 @@ public class Robot {
     public FlowerIntake flowerIntake;
 
     public Robot(HardwareMap hardwareMap) {
+        this(hardwareMap, true);
+    }
+
+    public Robot(HardwareMap hardwareMap, boolean useFollower) {
         CommandScheduler.getInstance().reset();
         RobotStates.reset();
 
-        follower = Constants.create(hardwareMap);
+        if (useFollower) follower = Constants.create(hardwareMap);
 
         intake = new Intake(hardwareMap);
         turret = new Turret(hardwareMap);
@@ -95,7 +99,7 @@ public class Robot {
             RobotConstants.voltage = voltageSensor.getVoltage();
         }
 
-        if (RobotStates.pedroState == PedroState.ENABLED) {
+        if (follower == null || RobotStates.pedroState == PedroState.ENABLED) {
             updatePose();
             driveStopped = false;
         } else if (!driveStopped) {
@@ -110,8 +114,12 @@ public class Robot {
     }
 
     public void updatePose() {
-        follower.update();
-        pose = follower.pose();
+        if (follower == null) {
+            pose = new Pose(72, 72, 0);
+        } else {
+            follower.update();
+            pose = follower.pose();
+        }
 
         robotZone.setPosition(pose.x(), pose.y());
         robotZone.setRotation(pose.heading());
