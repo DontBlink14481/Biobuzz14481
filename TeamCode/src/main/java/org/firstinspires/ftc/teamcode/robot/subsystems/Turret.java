@@ -12,7 +12,6 @@ import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -35,7 +34,7 @@ import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 public class Turret implements Subsystem {
 
     private final Servo turretServo1, turretServo2, turretServo3;
-    private final CRServo crTurretServo1, crTurretServo2, crTurretServo3;
+    private final DcMotorEx turretMotor;
     private final DcMotorEx quadEncoder;
     private final DigitalChannel limitSwitch;
     private final AnalogInput turretEncoder2;
@@ -56,14 +55,10 @@ public class Turret implements Subsystem {
 
     public Turret(HardwareMap hardwareMap) {
         if(RobotStates.CRTurret) {
-            crTurretServo1 = hardwareMap.get(CRServo.class, HardwareConstants.turret1);
-            crTurretServo1.setDirection(CRServo.Direction.REVERSE);
-
-            crTurretServo2 = hardwareMap.get(CRServo.class, HardwareConstants.turret2);
-            crTurretServo2.setDirection(CRServo.Direction.REVERSE);
-
-            crTurretServo3 = hardwareMap.get(CRServo.class, HardwareConstants.turret3);
-            crTurretServo3.setDirection(CRServo.Direction.FORWARD);
+            turretMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.turret1);
+            turretMotor.setDirection(DcMotorEx.Direction.REVERSE);
+            turretMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+            turretMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
             turretServo1 = null; turretServo2 = null; turretServo3 = null;
 
             quadEncoder = hardwareMap.get(DcMotorEx.class, HardwareConstants.quadEncoder);
@@ -79,7 +74,7 @@ public class Turret implements Subsystem {
 
             turretServo3 = hardwareMap.get(Servo.class, HardwareConstants.turret3);
             turretServo3.setDirection(Servo.Direction.FORWARD);
-            crTurretServo1 = null; crTurretServo2 = null; crTurretServo3 = null;
+            turretMotor = null;
             quadEncoder = null;
             limitSwitch = null;
         }
@@ -228,13 +223,11 @@ public class Turret implements Subsystem {
 //    }
 
     public void setPower(double power) {
-        if (crTurretServo1 == null) return;
+        if (turretMotor == null) return;
         power = Range.clip(power, -NewTurretStuffConstants.crMaxPower, NewTurretStuffConstants.crMaxPower);
         if (Math.abs(power - lastPower) < 0.01 && (power != 0 || lastPower == 0)) return;
         lastPower = power;
-        crTurretServo1.setPower(power);
-        crTurretServo2.setPower(power);
-        crTurretServo3.setPower(power);
+        turretMotor.setPower(power);
     }
 
     private void setPosition(double position) {
