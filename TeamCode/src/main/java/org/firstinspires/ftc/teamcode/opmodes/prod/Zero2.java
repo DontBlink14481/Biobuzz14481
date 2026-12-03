@@ -36,11 +36,16 @@ public class Zero2 extends LinearOpMode {
     public static double driveExpo = 2, turnExpo = 3;
     public static boolean curvedDrive = false;
     public static double turnScale = 3;
+    public static double deadzone = 0.05;
     public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
     public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
 
     public static double curve(double input, double expo) {
         return Math.copySign(Math.pow(Math.abs(input), expo), input);
+    }
+
+    public static double deadzone(double input) {
+        return Math.abs(input) < deadzone ? 0 : input;
     }
 
     @Override
@@ -115,17 +120,18 @@ public class Zero2 extends LinearOpMode {
 
         waitForStart();
         robot.follower.setPose(startPose);
+        MyTelem.intervalMs = 100;
         timer.start();
         while(opModeIsActive()) {
-            double forward = -gamepad1.left_stick_y, strafe = -gamepad1.left_stick_x, turn = -gamepad1.right_stick_x;
-            robot.follower.manual(forward, strafe, turn);
-
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
             MyTelem.addData("element mode", elementMode);
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
+
+            double forward = deadzone(-gamepad1.left_stick_y), strafe = deadzone(-gamepad1.left_stick_x), turn = deadzone(-gamepad1.right_stick_x);
+            robot.follower.manual(forward, strafe, turn);
             robot.update();
         }
 

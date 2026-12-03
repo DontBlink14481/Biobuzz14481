@@ -38,7 +38,7 @@ public class Turret implements Subsystem {
     private final CRServo crTurretServo1, crTurretServo2, crTurretServo3;
     private final DcMotorEx quadEncoder;
     private final DigitalChannel limitSwitch;
-     private final AnalogInput turretEncoder2;
+    private final AnalogInput turretEncoder2;
     private PIDController crPID = new PIDController(kP, kI, kD);
 
     public static Pose pose = new Pose(0, 0, 0);
@@ -51,6 +51,7 @@ public class Turret implements Subsystem {
 
     public double targetAngleRad = 0;
     private double manualPosition = 0.5;
+    private double lastPosition = Double.NaN, lastPower = Double.NaN;
     private long aimUpdateCount = 0;
 
     public Turret(HardwareMap hardwareMap) {
@@ -229,6 +230,8 @@ public class Turret implements Subsystem {
     public void setPower(double power) {
         if (crTurretServo1 == null) return;
         power = Range.clip(power, -NewTurretStuffConstants.crMaxPower, NewTurretStuffConstants.crMaxPower);
+        if (Math.abs(power - lastPower) < 0.01 && (power != 0 || lastPower == 0)) return;
+        lastPower = power;
         crTurretServo1.setPower(power);
         crTurretServo2.setPower(power);
         crTurretServo3.setPower(power);
@@ -236,6 +239,8 @@ public class Turret implements Subsystem {
 
     private void setPosition(double position) {
         double clippedPosition = Range.clip(position, 0, 1);
+        if (Math.abs(clippedPosition - lastPosition) < 0.001) return;
+        lastPosition = clippedPosition;
         turretServo1.setPosition(clippedPosition);
         turretServo2.setPosition(clippedPosition);
         turretServo3.setPosition(clippedPosition);
