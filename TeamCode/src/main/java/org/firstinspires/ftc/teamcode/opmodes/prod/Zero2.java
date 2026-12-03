@@ -121,18 +121,9 @@ public class Zero2 extends LinearOpMode {
             robot.follower.manual(forward, strafe, turn);
 
             MyTelem.addData("loop ms", Robot.loopMs);
-            MyTelem.addData("Alliance", Robot.alliance);
             MyTelem.addData("pose", Robot.pose);
-            MyTelem.addData("Goal", Robot.goal);
-            MyTelem.addData("turret state", RobotStates.turretState);
-            MyTelem.addData("turret angle", robot.turret.getAngle(AngleUnit.DEGREES));
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
-            MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
-            MyTelem.addData("shooter state", RobotStates.shooterState);
-            MyTelem.addData("shot valid", robot.shooter.lastResult.valid);
-            MyTelem.addData("hood mode", manualHood ? "MANUAL" : "AUTO");
-            MyTelem.addData("manual hood pos", hoodPos);
             MyTelem.addData("element mode", elementMode);
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
             robot.update();
