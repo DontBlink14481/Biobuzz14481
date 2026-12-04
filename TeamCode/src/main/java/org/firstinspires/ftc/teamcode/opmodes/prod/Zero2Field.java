@@ -6,6 +6,7 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -14,6 +15,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.TimerEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
@@ -38,6 +40,7 @@ public class Zero2Field extends LinearOpMode {
     public static double driveExpo = 2, turnExpo = 3;
     public static boolean curvedDrive = false;
     public static double turnScale = 3;
+    public static double breakMs = 50;
     public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
     public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
 
@@ -49,11 +52,14 @@ public class Zero2Field extends LinearOpMode {
     public void runOpMode() {
         MyTelem.init(telemetry);
         TimerEx timer = new TimerEx(120);
+        ElapsedTime brakeTimer = new ElapsedTime();
         Pose startPose = Robot.pose;
         Robot robot = new Robot(hardwareMap);
 
         GamepadEx driver = new GamepadEx(gamepad1);
         GamepadEx operator=new GamepadEx(gamepad2);
+
+        Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
         RobotStates.turretState = Turret.TurretState.CONTINUOUS;
@@ -126,6 +132,13 @@ public class Zero2Field extends LinearOpMode {
                     robot.follower.pose().heading()
             );
             robot.follower.manual(powers);
+
+            double forward = -gamepad1.left_stick_y, strafe = -gamepad1.left_stick_x, turn = -gamepad1.right_stick_x;
+//            robot.follower.manual(forward, strafe, turn);
+//            boolean stopped = forward == 0 && strafe == 0 && turn == 0;
+//            if(!stopped)brakeTimer.reset();
+            Constants.drivetrainConfig.manualBrakeMode.set(true);
+
 
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
