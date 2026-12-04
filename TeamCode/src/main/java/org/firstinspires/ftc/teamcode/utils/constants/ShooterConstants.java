@@ -21,5 +21,7 @@ public class ShooterConstants {
     public static double hoodScalar = 0.72;
     public static double distanceOffset = -1.25;
     public static double pollenAimDepth = 4; // inches
+    public static boolean useCalculator = false;
+    public static double fixedRPM = 3190, fixedHood = 0.60;
 
 }

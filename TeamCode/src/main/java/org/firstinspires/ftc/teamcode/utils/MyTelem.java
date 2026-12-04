@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.utils;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class MyTelem {
@@ -18,7 +20,16 @@ public class MyTelem {
     public static void addLine(){
         addLine("");
     }
+    public static double sendMs = 100;
+    private static final ElapsedTime sendTimer = new ElapsedTime();
+
+    // send at most every sendMs, drop the lines in between
     public static void update(){
+        if (sendTimer.milliseconds() < sendMs) {
+            telemetry.clear();
+            return;
+        }
+        sendTimer.reset();
         telemetry.update();
     }
 

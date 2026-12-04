@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -29,10 +30,10 @@ public class Blocker implements Subsystem {
 
         switch (state) {
             case BLOCKED:
-                blockerServo.setPosition(BlockerConstants.blocked);
+                Writes.position(blockerServo, BlockerConstants.blocked);
                 break;
             case UNBLOCKED:
-                blockerServo.setPosition(BlockerConstants.unblocked);
+                Writes.position(blockerServo, BlockerConstants.unblocked);
                 break;
             case DISABLED:
                 break;

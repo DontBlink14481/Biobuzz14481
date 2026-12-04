@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import org.firstinspires.ftc.teamcode.utils.Writes;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.command.Subsystem;
@@ -27,10 +28,10 @@ public class FlowerIntake implements Subsystem {
 
         switch (state) {
             case ON:
-                flowerIntakeServo.setPosition(FlowerIntakeConstants.on);
+                Writes.position(flowerIntakeServo, FlowerIntakeConstants.on);
                 break;
             case OFF:
-                flowerIntakeServo.setPosition(FlowerIntakeConstants.off);
+                Writes.position(flowerIntakeServo, FlowerIntakeConstants.off);
                 break;
         }
     }

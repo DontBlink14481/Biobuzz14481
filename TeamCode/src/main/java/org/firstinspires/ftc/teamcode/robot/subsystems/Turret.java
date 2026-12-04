@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import org.firstinspires.ftc.teamcode.utils.Writes;
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.degreesPerTurretTooth;
 import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.kD;
 import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.kI;
@@ -229,16 +230,16 @@ public class Turret implements Subsystem {
     public void setPower(double power) {
         if (crTurretServo1 == null) return;
         power = Range.clip(power, -NewTurretStuffConstants.crMaxPower, NewTurretStuffConstants.crMaxPower);
-        crTurretServo1.setPower(power);
-        crTurretServo2.setPower(power);
-        crTurretServo3.setPower(power);
+        Writes.power(crTurretServo1, power);
+        Writes.power(crTurretServo2, power);
+        Writes.power(crTurretServo3, power);
     }
 
     private void setPosition(double position) {
         double clippedPosition = Range.clip(position, 0, 1);
-        turretServo1.setPosition(clippedPosition);
-        turretServo2.setPosition(clippedPosition);
-        turretServo3.setPosition(clippedPosition);
+        Writes.position(turretServo1, clippedPosition);
+        Writes.position(turretServo2, clippedPosition);
+        Writes.position(turretServo3, clippedPosition);
     }
 
     public void setManualPosition(double position) {

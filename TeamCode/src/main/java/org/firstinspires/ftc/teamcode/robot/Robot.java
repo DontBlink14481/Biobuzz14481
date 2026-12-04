@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
+import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.zones.ParkZone;
@@ -67,6 +68,7 @@ public class Robot {
     }
 
     public Robot(HardwareMap hardwareMap, boolean useFollower) {
+        Writes.clear();
         CommandScheduler.getInstance().reset();
         RobotStates.reset();
 

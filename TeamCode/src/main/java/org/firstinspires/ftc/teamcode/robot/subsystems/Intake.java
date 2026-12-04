@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -53,29 +54,29 @@ public class Intake implements Subsystem {
         if (RobotStates.intakeState == IntakeState.DISABLED && state != IntakeState.DISABLED) return;
         RobotStates.intakeState = state;
         if (state != IntakeState.DISABLED) {
-            pinchServo.setPosition(inNectarMode ? IntakeConstants.nectarPos : IntakeConstants.pollenPos);
+            Writes.position(pinchServo, inNectarMode ? IntakeConstants.nectarPos : IntakeConstants.pollenPos);
         }
 
         switch (state) {
             case IN:
-                intakeMotor.setPower(IntakeConstants.inPower);
-                transferMotor.setPower(IntakeConstants.transferInPower);
+                Writes.power(intakeMotor, IntakeConstants.inPower);
+                Writes.power(transferMotor, IntakeConstants.transferInPower);
                 break;
             case OUT:
-                intakeMotor.setPower(IntakeConstants.outPower);
-                transferMotor.setPower(IntakeConstants.transferOutPower);
+                Writes.power(intakeMotor, IntakeConstants.outPower);
+                Writes.power(transferMotor, IntakeConstants.transferOutPower);
                 break;
             case TRANSFER_ONLY:
-                intakeMotor.setPower(0);
-                transferMotor.setPower(IntakeConstants.transferInPower * RobotConstants.nominalVoltage / RobotConstants.voltage);
+                Writes.power(intakeMotor, 0);
+                Writes.power(transferMotor, IntakeConstants.transferInPower * RobotConstants.nominalVoltage / RobotConstants.voltage);
                 break;
             case OFF:
-                intakeMotor.setPower(0);
-                transferMotor.setPower(0);
+                Writes.power(intakeMotor, 0);
+                Writes.power(transferMotor, 0);
                 break;
             case DISABLED:
-                intakeMotor.setPower(0);
-                transferMotor.setPower(0);
+                Writes.power(intakeMotor, 0);
+                Writes.power(transferMotor, 0);
                 break;
         }
     }

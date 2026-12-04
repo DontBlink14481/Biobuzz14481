@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -55,7 +56,7 @@ public class Shooter implements Subsystem {
 
         switch (state) {
             case MANUAL:
-                hoodServo.setPosition(Range.clip(hoodPos, ShooterConstants.hoodMin, ShooterConstants.hoodMax));
+                Writes.position(hoodServo, Range.clip(hoodPos, ShooterConstants.hoodMin, ShooterConstants.hoodMax));
                 break;
             case AUTO:
                 aimShooter();
@@ -80,14 +81,18 @@ public class Shooter implements Subsystem {
             double hold = ShooterConstants.kF * ShooterConstants.targetRPM / ShooterConstants.maxRPM;
             power = Range.clip(hold * RobotConstants.nominalVoltage / RobotConstants.voltage, 0, 1);
         }
-        shooterMotors.setPower(power);
-
+        Writes.power(shooterMotors, power);
         if (state != ShooterState.DISABLED) {
-            shiftServo.setPosition(nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos : ShooterConstants.pollenPos);
+            Writes.position(shiftServo, nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos : ShooterConstants.pollenPos);
         }
     }
 
     private void aimShooter() {
+        if (!ShooterConstants.useCalculator) {
+            setTargetRPM(ShooterConstants.fixedRPM);
+            Writes.position(hoodServo, ShooterConstants.fixedHood);
+            return;
+        }
         //pollen 71, 71+17.8, nectar 65, 65+17.8
         lastResult = ShooterCalculator.calculate(Turret.pose, Robot.getGoalPose(), nectarModeSupplier.getAsBoolean());
         if (lastResult.valid) {
@@ -99,7 +104,7 @@ public class Shooter implements Subsystem {
     private void setHoodAngle(double angleRad) {
         double min = Math.toRadians(ShooterConstants.hoodMinDeg);
         double max = Math.toRadians(ShooterConstants.hoodMaxDeg);
-        hoodServo.setPosition(Range.scale(angleRad, min, max, ShooterConstants.hoodMin, ShooterConstants.hoodMax));
+        Writes.position(hoodServo, Range.scale(angleRad, min, max, ShooterConstants.hoodMin, ShooterConstants.hoodMax));
     }
 
     public void setTargetRPM(double targetRPM) {
