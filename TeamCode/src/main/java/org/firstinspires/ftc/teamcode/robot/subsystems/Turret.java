@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
-import org.firstinspires.ftc.teamcode.utils.Writes;
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.degreesPerTurretTooth;
 import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.kD;
 import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.kI;
@@ -13,7 +12,6 @@ import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -36,10 +34,10 @@ import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 public class Turret implements Subsystem {
 
     private final Servo turretServo1, turretServo2, turretServo3;
-    private final CRServo crTurretServo1, crTurretServo2, crTurretServo3;
+    private final DcMotorEx turretMotor;
     private final DcMotorEx quadEncoder;
     private final DigitalChannel limitSwitch;
-     private final AnalogInput turretEncoder2;
+    private final AnalogInput turretEncoder2;
     private PIDController crPID = new PIDController(kP, kI, kD);
 
     public static Pose pose = new Pose(0, 0, 0);
@@ -52,18 +50,15 @@ public class Turret implements Subsystem {
 
     public double targetAngleRad = 0;
     private double manualPosition = 0.5;
+    private double lastPosition = Double.NaN, lastPower = Double.NaN;
     private long aimUpdateCount = 0;
 
     public Turret(HardwareMap hardwareMap) {
         if(RobotStates.CRTurret) {
-            crTurretServo1 = hardwareMap.get(CRServo.class, HardwareConstants.turret1);
-            crTurretServo1.setDirection(CRServo.Direction.REVERSE);
-
-            crTurretServo2 = hardwareMap.get(CRServo.class, HardwareConstants.turret2);
-            crTurretServo2.setDirection(CRServo.Direction.REVERSE);
-
-            crTurretServo3 = hardwareMap.get(CRServo.class, HardwareConstants.turret3);
-            crTurretServo3.setDirection(CRServo.Direction.FORWARD);
+            turretMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.turret1);
+            turretMotor.setDirection(DcMotorEx.Direction.REVERSE);
+            turretMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+            turretMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
             turretServo1 = null; turretServo2 = null; turretServo3 = null;
 
             quadEncoder = hardwareMap.get(DcMotorEx.class, HardwareConstants.quadEncoder);
@@ -79,7 +74,7 @@ public class Turret implements Subsystem {
 
             turretServo3 = hardwareMap.get(Servo.class, HardwareConstants.turret3);
             turretServo3.setDirection(Servo.Direction.FORWARD);
-            crTurretServo1 = null; crTurretServo2 = null; crTurretServo3 = null;
+            turretMotor = null;
             quadEncoder = null;
             limitSwitch = null;
         }
@@ -228,18 +223,20 @@ public class Turret implements Subsystem {
 //    }
 
     public void setPower(double power) {
-        if (crTurretServo1 == null) return;
+        if (turretMotor == null) return;
         power = Range.clip(power, -NewTurretStuffConstants.crMaxPower, NewTurretStuffConstants.crMaxPower);
-        Writes.power(crTurretServo1, power);
-        Writes.power(crTurretServo2, power);
-        Writes.power(crTurretServo3, power);
+        if (Math.abs(power - lastPower) < 0.01 && (power != 0 || lastPower == 0)) return;
+        lastPower = power;
+        turretMotor.setPower(power);
     }
 
     private void setPosition(double position) {
         double clippedPosition = Range.clip(position, 0, 1);
-        Writes.position(turretServo1, clippedPosition);
-        Writes.position(turretServo2, clippedPosition);
-        Writes.position(turretServo3, clippedPosition);
+        if (Math.abs(clippedPosition - lastPosition) < 0.001) return;
+        lastPosition = clippedPosition;
+        turretServo1.setPosition(clippedPosition);
+        turretServo2.setPosition(clippedPosition);
+        turretServo3.setPosition(clippedPosition);
     }
 
     public void setManualPosition(double position) {

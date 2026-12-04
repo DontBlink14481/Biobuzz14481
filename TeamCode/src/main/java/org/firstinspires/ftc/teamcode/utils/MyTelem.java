@@ -2,35 +2,35 @@ package org.firstinspires.ftc.teamcode.utils;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.robotcore.util.ElapsedTime;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class MyTelem {
     public static MultipleTelemetry telemetry;
+    public static long intervalMs = 0;
+    private static long lastUpdate = 0;
+    private static boolean send = true;
+
     public static void init(Telemetry tm){
         telemetry = new MultipleTelemetry(tm, FtcDashboard.getInstance().getTelemetry());
+        intervalMs = 0;
+        send = true;
     }
     public static void addData(String key, Object value){
-        telemetry.addData(key, value);
+        if (send) telemetry.addData(key, value);
     }
-    public static void addLine(String key){ //just made some small changes to a bunch of things
-        telemetry.addLine(key);
+    public static void addLine(String key){
+        if (send) telemetry.addLine(key);
     }
     public static void addLine(){
         addLine("");
     }
-    public static double sendMs = 100;
-    private static final ElapsedTime sendTimer = new ElapsedTime();
-
-    // send at most every sendMs, drop the lines in between
     public static void update(){
-        if (sendTimer.milliseconds() < sendMs) {
-            telemetry.clear();
-            return;
+        long now = System.currentTimeMillis();
+        if (send) {
+            telemetry.update();
+            lastUpdate = now;
         }
-        sendTimer.reset();
-        telemetry.update();
+        send = now - lastUpdate >= intervalMs;
     }
 
 }

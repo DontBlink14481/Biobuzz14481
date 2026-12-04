@@ -1,14 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes.prod;
 
-import org.firstinspires.ftc.teamcode.utils.Writes;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -17,7 +12,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.TimerEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
@@ -32,7 +26,6 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
-import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
 @Config
@@ -43,6 +36,7 @@ public class Zero2 extends LinearOpMode {
     public static double driveExpo = 2, turnExpo = 3;
     public static boolean curvedDrive = false;
     public static double turnScale = 3;
+    public static double deadzone = 0.05;
     public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
     public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
 
@@ -50,31 +44,22 @@ public class Zero2 extends LinearOpMode {
         return Math.copySign(Math.pow(Math.abs(input), expo), input);
     }
 
+    public static double deadzone(double input) {
+        return Math.abs(input) < deadzone ? 0 : input;
+    }
+
     @Override
     public void runOpMode() {
         MyTelem.init(telemetry);
         TimerEx timer = new TimerEx(120);
-        ElapsedTime brakeTimer = new ElapsedTime();
         Pose startPose = Robot.pose;
         Robot robot = new Robot(hardwareMap);
-
-        DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
-        DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
-        DcMotorEx rf = hardwareMap.get(DcMotorEx.class, HardwareConstants.rf);
-        DcMotorEx rb = hardwareMap.get(DcMotorEx.class, HardwareConstants.rb);
-        lf.setDirection(DcMotorSimple.Direction.REVERSE);
-        lb.setDirection(DcMotorSimple.Direction.REVERSE);
-        rf.setDirection(DcMotorSimple.Direction.FORWARD);
-        rb.setDirection(DcMotorSimple.Direction.FORWARD);
-        for (DcMotorEx motor : new DcMotorEx[]{lf, lb, rf, rb}) motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         GamepadEx driver = new GamepadEx(gamepad1);
         GamepadEx operator=new GamepadEx(gamepad2);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
         RobotStates.turretState = Turret.TurretState.CONTINUOUS;
-
-        Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         operator.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(
                 new SequentialCommandGroup(
@@ -135,21 +120,18 @@ public class Zero2 extends LinearOpMode {
 
         waitForStart();
         robot.follower.setPose(startPose);
+        MyTelem.intervalMs = 100;
         timer.start();
         while(opModeIsActive()) {
-            double y = -gamepad1.left_stick_y, x = gamepad1.left_stick_x * 1.1, rx = gamepad1.right_stick_x;
-            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-            Writes.power(lf, (y + x + rx) / denominator);
-            Writes.power(lb, (y - x + rx) / denominator);
-            Writes.power(rf, (y - x - rx) / denominator);
-            Writes.power(rb, (y + x - rx) / denominator);
-
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
             MyTelem.addData("element mode", elementMode);
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
+
+            double forward = deadzone(-gamepad1.left_stick_y), strafe = deadzone(-gamepad1.left_stick_x), turn = deadzone(-gamepad1.right_stick_x);
+            robot.follower.manual(forward, strafe, turn);
             robot.update();
         }
 
