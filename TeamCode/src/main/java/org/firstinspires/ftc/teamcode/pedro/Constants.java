@@ -38,7 +38,7 @@ public class Constants {
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
-        c.manualBrakeMode.set(false);
+        c.manualBrakeMode.set(true);
 //        c.voltageCompensation.set(true);
     });
 
