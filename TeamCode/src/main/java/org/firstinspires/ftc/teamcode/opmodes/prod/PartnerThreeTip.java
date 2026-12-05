@@ -9,28 +9,28 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.seattlesolvers.solverslib.command.CommandGroupBase;
+import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.skeletonarmy.marrow.TimerEx;
+import com.skeletonarmy.marrow.prompts.Prompter;
 
 import org.firstinspires.ftc.teamcode.opmodes.prod.SidThreeTip.Sid;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
-import org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.SidPoses;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
 @Config
 @Autonomous
-public class PThreeTip extends OpMode {
+public class PartnerThreeTip extends OpMode {
 
     TimerEx timer;
 
@@ -38,33 +38,42 @@ public class PThreeTip extends OpMode {
 
     AllianceSelection allianceSelection;
 
-    CommandGroupBase auto;
+    Prompter prompter;
+    Command auto;
     public static int shotCount = 4;
 
     @Override
     public void init() {
         MyTelem.init(telemetry);
 
+        auto = null;
         timer = new TimerEx(30);
         robot = new Robot(hardwareMap);
         robot.follower.setPose(start.pose());
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
-        RobotStates.turretState = Turret.TurretState.SET;
+        RobotStates.turretState = RobotStates.CRTurret
+                ? Turret.TurretState.HOMING : Turret.TurretState.RIGHTSIDE;
         Turret.turretOffset = 0;
         RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
 
-        allianceSelection = new AllianceSelection(this);
+        prompter = new Prompter(this);
+        allianceSelection = new AllianceSelection(this, prompter);
     }
 
     @Override
     public void init_loop() {
         allianceSelection.update();
+        if (auto == null && prompter.isCompleted()) auto = buildAuto();
 
+        robot.clearBulkCache();
         robot.updatePose();
         robot.turret.periodic();
+        if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) {
+            RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
+        }
         robot.flowerIntake.periodic();
 
         MyTelem.addData("Pose", Robot.pose);
@@ -74,7 +83,7 @@ public class PThreeTip extends OpMode {
 
     @Override
     public void start() {
-        auto = buildAuto();
+        if (auto == null) auto = buildAuto();
         auto.schedule();
         timer.start();
     }
@@ -94,30 +103,43 @@ public class PThreeTip extends OpMode {
     }
 
     public static class PartnerFirst {
-        public static Path toFlower() {
-            return Paths.line(start.pose(), SidPoses.routePose(SidPoses.point2)).heading(Interpolator.linear(start.pose(), SidPoses.routePose(SidPoses.point2)));
+        public static Path path1() {
+            return Paths.curve(start.pose(), point1Control1.pose(), point1Control2.pose(), point1.pose())
+                    .constant(point1.pose());
         }
 
-        public static Path path6() {
-            return Paths.curve(SidPoses.routePose(SidPoses.point4), path6Control.pose(), SidPoses.routePose(SidPoses.point6)).constant(SidPoses.routePose(SidPoses.point6)).with(longPathBraking());
+        public static Path path2() {
+            return Paths.curve(point1.pose(), point2Control1.pose(), point2Control2.pose(), point2.pose())
+                    .heading(Interpolator.piecewise()
+                            .until(0.1, Interpolator.constant(point1.pose()))
+                            .until(0.8, Interpolator.tangent)
+                            .until(0.9, (curve, progress) -> Interpolator
+                                    .linear(Robot.pose.heading(), point2.pose().heading())
+                                    .interpolate(curve, progress))
+                            .until(1, Interpolator.constant(point2.pose())));
+        }
+
+        public static Path path3() {
+            return Paths.line(point2.pose(), point3.pose()).constant(point3.pose());
         }
     }
 
-    CommandGroupBase buildAuto() {
+    Command buildAuto() {
         return new SequentialCommandGroup(
-                new FollowCommand(robot, PartnerFirst.toFlower(), pathTimeoutMs).withFlowerOn(),
-                new WaitCommand(5000),
-                new ShootCommand(robot, shotCount),
-                new FollowCommand(robot, Sid.path3(), pathTimeoutMs)
-                        .alongWith(new ShootCommand(robot, shotCount + 2)),
-                new FollowCommand(robot, Sid.path4(), pathTimeoutMs).withFlowerOff(),
-                new FollowCommand(robot, PartnerFirst.path6(), longPathTimeoutMs).withFlowerOn(),
-                new ShootCommand(robot, shotCount),
-                new FollowCommand(robot, Sid.path7(), longPathTimeoutMs),
+                new TurretCommand(robot, Turret.TurretState.CONTINUOUS),
+                new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
+                new FollowCommand(robot, PartnerFirst.path1(), pathTimeoutMs).withFlowerOn(),
+                new ShootCommand(robot, shotCount + 2),
+                new FollowCommand(robot, PartnerFirst.path2(), longPathTimeoutMs).withFlowerOff(),
+                new FollowCommand(robot, PartnerFirst.path3(), longPathTimeoutMs),
+//                new WaitUntilCommand(robot.turret::atAngle).withTimeout(1000),
+                new ShootCommand(robot, shotCount + 1),
+                new FollowCommand(robot, Sid.path6(), pathTimeoutMs).withFlowerOn(),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
-                new FollowCommand(robot, Sid.path8(), longPathTimeoutMs),
+                new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
-                new FollowCommand(robot, Sid.path9(), longPathTimeoutMs).withFlowerOff()
+                new FollowCommand(robot, Sid.path8(), longPathTimeoutMs).withFlowerOff(),
+                new FollowCommand(robot, Sid.path9(), pathTimeoutMs)
         );
     }
 }
