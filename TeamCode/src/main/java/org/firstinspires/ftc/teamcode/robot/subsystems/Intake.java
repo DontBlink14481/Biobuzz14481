@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
@@ -78,6 +79,10 @@ public class Intake implements Subsystem {
                 Writes.power(intakeMotor, 0);
                 Writes.power(transferMotor, 0);
                 break;
+        }
+
+        if (transferMotor.getCurrent(CurrentUnit.AMPS) > IntakeConstants.transferCurrentLimit) {
+            Writes.power(transferMotor, 0);
         }
     }
 

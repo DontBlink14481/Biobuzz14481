@@ -4,14 +4,14 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public class NewTurretStuffConstants {
-    public static double ticksToDeg = 360.0 * 28 / (4096.0 * 103);
+    public static double ticksToDeg = 360.0 / 853;
     public static double switchDeg = 26.7;
-    public static double encoderSign = -1;
+    public static double encoderSign = 1;
 
     public static double kP = 0.5;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kFLeft = 0.12, kFRight = 0.12;
+    public static double kF = 0.36897803756;
     public static boolean kFByAngle = false;
     public static double[] kFAngleDeg = {-90, -45, 0, 45, 90};
     public static double[] kFLeftByAngle = {0.162, 0.162, 0.162, 0.162, 0.162};
@@ -19,6 +19,6 @@ public class NewTurretStuffConstants {
 
     public static double crMaxPower = 1;
 
-    public static double homePower = 0.30;
+    public static double homePower = 0.60;
     public static double homeTimeoutMs = 8000;
 }
