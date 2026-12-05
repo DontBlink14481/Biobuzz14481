@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.utils.DashPose;
 @Config
 public class PartnerFirstPoses {
 
-    public static DashPose start = new DashPose(64, 126, 90);
+    public static DashPose start = new DashPose(64, 127.75, 90);
 
     public static DashPose point1 = new DashPose(46, 124, 90);
     public static DashPose point1Control1 = new DashPose(64, 114);
