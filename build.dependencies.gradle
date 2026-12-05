@@ -25,6 +25,8 @@ dependencies {
     implementation "org.solverslib:core:0.3.6"
     implementation "org.solverslib:pedroPathing:0.3.6" // pedroPathing
     implementation 'com.skeletonarmyftc.marrow:core:1.2.3'
+    implementation 'dev.ftcautotune.FtcAutoTune:pidautotuner-core:v1.4.3'
+    implementation 'dev.ftcautotune.FtcAutoTune:pidautotuner-ftc:v1.4.3'
 
 }
 
