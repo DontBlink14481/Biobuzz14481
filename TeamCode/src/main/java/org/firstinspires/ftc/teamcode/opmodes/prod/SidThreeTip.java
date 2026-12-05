@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
 @Config
-@Autonomous
+@Autonomous(preselectTeleOp = "Zero2")
 public class SidThreeTip extends OpMode {
 
     TimerEx timer;
@@ -186,7 +186,7 @@ public class SidThreeTip extends OpMode {
 //                new WaitUntilCommand(robot.turret::atAngle).withTimeout(1000),
                 new ShootCommand(robot, shotCount + 1),
                 new FollowCommand(robot, Sid.path6(), pathTimeoutMs).withFlowerOn(),
-                new IntakeForTimeCommand(robot, flowerMs),
+                new IntakeForTimeCommand(robot, flowerIntakeMs),
                 new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
                 new FollowCommand(robot, Sid.path8(), longPathTimeoutMs)
