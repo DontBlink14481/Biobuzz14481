@@ -1,11 +1,12 @@
 package org.firstinspires.ftc.teamcode.opmodes.prod;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.drivetrain.DrivePowers;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
@@ -29,6 +30,8 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
+import org.firstinspires.ftc.teamcode.utils.Writes;
+import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
@@ -41,11 +44,16 @@ public class Zero2Field extends LinearOpMode {
     public static boolean curvedDrive = false;
     public static double turnScale = 3;
     public static double breakMs = 50;
+    public static double deadzone = 0.05;
     public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
     public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
 
     public static double curve(double input, double expo) {
         return Math.copySign(Math.pow(Math.abs(input), expo), input);
+    }
+
+    public static double deadzone(double input) {
+        return Math.abs(input) < deadzone ? 0 : input;
     }
 
     @Override
@@ -54,7 +62,18 @@ public class Zero2Field extends LinearOpMode {
         TimerEx timer = new TimerEx(120);
         ElapsedTime brakeTimer = new ElapsedTime();
         Pose startPose = Robot.pose;
-        Robot robot = new Robot(hardwareMap);
+        Robot robot = new Robot(hardwareMap, false);
+
+        DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
+        DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
+        DcMotorEx rf = hardwareMap.get(DcMotorEx.class, HardwareConstants.rf);
+        DcMotorEx rb = hardwareMap.get(DcMotorEx.class, HardwareConstants.rb);
+
+        lf.setDirection(DcMotorSimple.Direction.REVERSE);
+        lb.setDirection(DcMotorSimple.Direction.REVERSE);
+        rf.setDirection(DcMotorSimple.Direction.FORWARD);
+        rb.setDirection(DcMotorSimple.Direction.FORWARD);
+        for (DcMotorEx motor : new DcMotorEx[]{lf, lb, rf, rb}) motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         GamepadEx driver = new GamepadEx(gamepad1);
         GamepadEx operator=new GamepadEx(gamepad2);
@@ -122,22 +141,21 @@ public class Zero2Field extends LinearOpMode {
         }
 
         waitForStart();
-        robot.follower.setPose(startPose);
+//        robot.follower.setPose(startPose);
+        MyTelem.intervalMs = 100;
         timer.start();
         while(opModeIsActive()) {
-            DrivePowers powers = ManualDrive.fieldCentric(
-                    -gamepad1.left_stick_y,
-                    -gamepad1.left_stick_x,
-                    -gamepad1.right_stick_x,
-                    robot.follower.pose().heading()
-            );
-            robot.follower.manual(powers);
+            double y = deadzone(-gamepad1.left_stick_y), x = deadzone(gamepad1.left_stick_x), rx = deadzone(gamepad1.right_stick_x);
 
-            double forward = -gamepad1.left_stick_y, strafe = -gamepad1.left_stick_x, turn = -gamepad1.right_stick_x;
-//            robot.follower.manual(forward, strafe, turn);
-//            boolean stopped = forward == 0 && strafe == 0 && turn == 0;
-//            if(!stopped)brakeTimer.reset();
-            Constants.drivetrainConfig.manualBrakeMode.set(true);
+            double heading = robot.follower.pose().heading();
+            double rotX = (x * Math.cos(-heading) - y * Math.sin(-heading)) * 1.1;
+            double rotY = x * Math.sin(-heading) + y * Math.cos(-heading);
+            double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
+
+            Writes.power(lf, (rotY + rotX + rx) / denominator);
+            Writes.power(lb, (rotY - rotX + rx) / denominator);
+            Writes.power(rf, (rotY - rotX - rx) / denominator);
+            Writes.power(rb, (rotY + rotX - rx) / denominator);
 
 
             MyTelem.addData("loop ms", Robot.loopMs);
@@ -145,6 +163,9 @@ public class Zero2Field extends LinearOpMode {
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
+            MyTelem.addData("turret target", Math.toDegrees(robot.turret.getTargetAngle()));
+            MyTelem.addData("turret angle", Math.toDegrees(robot.turret.getAngle()));
+            MyTelem.addData("turret power", robot.turret.getPower());
             robot.update();
         }
 
