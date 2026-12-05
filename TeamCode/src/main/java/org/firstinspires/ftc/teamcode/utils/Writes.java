@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import java.util.HashMap;
 import java.util.Map;
 
-public class Writes {
+public class Writes { //hardware cashing
     public static double powerTolerance = 0.01, positionTolerance = 0.001;
     private static final Map<Object, Double> last = new HashMap<>();
 

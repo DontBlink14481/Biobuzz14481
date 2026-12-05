@@ -55,14 +55,9 @@ public class ShooterCalculator {
 
         if (rpmTable == null || !Arrays.equals(tableKey, tableKey())) buildTable();
 
-        double rpm;
-        if (d < TABLE_MIN || d > TABLE_MAX) {
-            rpm = solveRPM(d);
-        } else {
-            double index = (d - TABLE_MIN) / TABLE_STEP;
-            int i = Math.min((int) index, rpmTable.length - 2);
-            rpm = rpmTable[i] + (index - i) * (rpmTable[i + 1] - rpmTable[i]);
-        }
+        double index = (Range.clip(d, TABLE_MIN, TABLE_MAX) - TABLE_MIN) / TABLE_STEP;
+        int i = Math.min((int) index, rpmTable.length - 2);
+        double rpm = rpmTable[i] + (index - i) * (rpmTable[i + 1] - rpmTable[i]);
         if (Double.isNaN(rpm)) return CalculationResult.invalid(turretAngleRad);
 
         double hood = lookup(POLLEN_DISTANCE, POLLEN_HOOD, d);
