@@ -25,11 +25,9 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.ShooterCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
-import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
@@ -83,7 +81,7 @@ public class Zero2 extends LinearOpMode {
         GamepadEx operator=new GamepadEx(gamepad2);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
-        RobotStates.turretState = Turret.TurretState.CONTINUOUS;
+        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
 
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
@@ -94,7 +92,7 @@ public class Zero2 extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
-        new Trigger(() -> isStarted() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
+        new Trigger(() -> isStarted() && robot.turret.isHomed() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
                 .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
                 .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
 
@@ -129,14 +127,8 @@ public class Zero2 extends LinearOpMode {
                 );
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
-                .whenPressed(new ParallelCommandGroup(
-                        new FlowerCommand(robot, Flower.FlowerState.ON),
-                        new IntakeCommand(robot, Intake.IntakeState.IN)
-                ))
-                .whenReleased(new ParallelCommandGroup(
-                        new FlowerCommand(robot, Flower.FlowerState.OFF),
-                        new IntakeCommand(robot, Intake.IntakeState.OFF)
-                ));
+                .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
+                .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(() -> robot.follower.setPose(new Pose(6.25, 6.25, 0)));
 
@@ -153,9 +145,9 @@ public class Zero2 extends LinearOpMode {
         timer.start();
         while(opModeIsActive()) {
             double y = deadzone(-gamepad1.left_stick_y), x = deadzone(gamepad1.left_stick_x) * 1.1, rx = deadzone(gamepad1.right_stick_x);
-            
+
             double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-            
+
             Writes.power(lf, (y + x + rx) / denominator);
             Writes.power(lb, (y - x + rx) / denominator);
             Writes.power(rf, (y - x - rx) / denominator);
@@ -164,13 +156,17 @@ public class Zero2 extends LinearOpMode {
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
+            MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
             MyTelem.addData("element mode", elementMode);
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
+            MyTelem.addData("turret homed", robot.turret.isHomed());
+            MyTelem.addData("turret ticks", robot.turret.getTicks());
             MyTelem.addData("turret target", Math.toDegrees(robot.turret.getTargetAngle()));
             MyTelem.addData("turret angle", Math.toDegrees(robot.turret.getAngle()));
             MyTelem.addData("turret power", robot.turret.getPower());
             robot.update();
+            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.CONTINUOUS;
         }
 
         Turret.turretOffset = 0;
