@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes.prod;
 
+import static org.firstinspires.ftc.teamcode.opmodes.prod.SidThreeTip.parkThresholdMs;
 import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.AutoFollowConstants.*;
 import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.PartnerFirstPoses.*;
+import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.SidPoses.point8;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.api.Paths;
@@ -144,6 +146,12 @@ public class PartnerThreeTip extends OpMode {
                 new ShootCommand(robot, shotCount),
                 new FollowCommand(robot, Sid.path8(), longPathTimeoutMs).withFlowerOff(),
                 new FollowCommand(robot, Sid.path9(), pathTimeoutMs)
+        ).withTimeout(30000 - parkThresholdMs)
+        .andThen(
+                new SequentialCommandGroup(
+                        new FollowCommand(robot, Paths.line(Robot.pose, point8.pose()).linear(Robot.pose, point8.pose()), parkThresholdMs),
+                        new FollowCommand(robot, Sid.path9(), parkThresholdMs)
+                )
         );
     }
 }

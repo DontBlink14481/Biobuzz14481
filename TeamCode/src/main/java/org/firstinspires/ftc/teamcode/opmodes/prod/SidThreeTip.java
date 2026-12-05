@@ -195,7 +195,7 @@ public class SidThreeTip extends OpMode {
         ).withTimeout(30000 - parkThresholdMs)
         .andThen(
                 new SequentialCommandGroup(
-                        new FollowCommand(robot, Paths.line(Robot.pose, point8.pose()).constant(point8.pose()), parkThresholdMs),
+                        new FollowCommand(robot, Paths.line(Robot.pose, point8.pose()).linear(Robot.pose, point8.pose()), parkThresholdMs),
                         new FollowCommand(robot, Sid.path9(), parkThresholdMs)
                 )
         );
