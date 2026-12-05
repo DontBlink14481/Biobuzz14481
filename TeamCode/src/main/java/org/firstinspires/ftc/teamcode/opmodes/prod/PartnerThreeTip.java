@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 
@@ -41,6 +42,8 @@ public class PartnerThreeTip extends OpMode {
     Prompter prompter;
     Command auto;
     public static int shotCount = 4;
+
+    public static long tipWaitMs = 8000;
 
     @Override
     public void init() {
@@ -127,6 +130,7 @@ public class PartnerThreeTip extends OpMode {
     Command buildAuto() {
         return new SequentialCommandGroup(
                 new TurretCommand(robot, Turret.TurretState.CONTINUOUS),
+                new WaitCommand(tipWaitMs),
                 new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
                 new FollowCommand(robot, PartnerFirst.path1(), pathTimeoutMs).withFlowerOn(),
                 new ShootCommand(robot, shotCount + 2),
