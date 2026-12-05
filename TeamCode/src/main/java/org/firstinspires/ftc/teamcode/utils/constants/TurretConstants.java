@@ -15,10 +15,6 @@ public class TurretConstants {
 
     public static double degreesPerTurretTooth = 360.0 / 103;
 
-    // zero is FORWARD rajveer don't fuck it up
-    public static double encoderZeroVoltage = 0.9;
-    public static double encoder2ZeroVoltage = 0;
-
     public static double targetAngleTesting = 0;
 
     public static double ticksI = 0;

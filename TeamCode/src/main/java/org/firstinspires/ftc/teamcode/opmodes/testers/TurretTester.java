@@ -44,22 +44,7 @@ public class TurretTester extends LinearOpMode {
             }
 
             MyTelem.addData("enabled", auto);
-            MyTelem.addData("robot turret state", RobotStates.turretState);
-            MyTelem.addData("turret servo 1 position", robot.turret.getPosition());
-            MyTelem.addData("turret servo 2 position", robot.turret.getServo2Position());
-            MyTelem.addData("turret servo 3 position", robot.turret.getServo3Position());
-            MyTelem.addData("pose x in", Robot.pose.x());
-            MyTelem.addData("pose y in", Robot.pose.y());
-            MyTelem.addData("pose heading deg", Math.toDegrees(Robot.pose.heading()));
-            MyTelem.addData("goal", Robot.goal);
-            MyTelem.addData("goal pose", Robot.getGoalPose());
-            MyTelem.addData("turret target deg", Math.toDegrees(robot.turret.getTargetAngle()));
-            MyTelem.addData("turret angle deg", robot.turret.getAngle(AngleUnit.DEGREES));
-            MyTelem.addData("turret error deg", AngleUnit.normalizeDegrees(
-                    Math.toDegrees(robot.turret.getTargetAngle()) - robot.turret.getAngle(AngleUnit.DEGREES)));
-            MyTelem.addData("turret encoder voltage", robot.turret.getEncoderVoltage());
-            MyTelem.addData("turret encoder 2 voltage", robot.turret.getEncoder2Voltage());
-            MyTelem.addData("turret encoder 2 angle deg", robot.turret.getEncoder2Angle(AngleUnit.DEGREES));
+
             robot.update();
             idle();
         }

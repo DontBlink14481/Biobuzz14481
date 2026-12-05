@@ -8,6 +8,7 @@ import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.tar
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.ticksI;
 import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.ticksToDeg;
 
+import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -33,11 +34,9 @@ import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 
 public class Turret implements Subsystem {
 
-    private final Servo turretServo1, turretServo2, turretServo3;
-    private final DcMotorEx turretMotor;
-    private final DcMotorEx quadEncoder;
-    private final DigitalChannel limitSwitch;
-    private final AnalogInput turretEncoder2;
+    public DcMotorEx turretMotor;
+    public DcMotorEx quadEncoder;
+    public DigitalChannel limitSwitch;
     private PIDController crPID = new PIDController(kP, kI, kD);
 
     public static Pose pose = new Pose(0, 0, 0);
@@ -46,11 +45,9 @@ public class Turret implements Subsystem {
     private TurretState lastCRState = null;
     private final ElapsedTime homingTimer = new ElapsedTime();
 
-    public static double degreesThreshold = 10;
-
+    public static double degreesThreshold = 2;
     public double targetAngleRad = 0;
     private double manualPosition = 0.5;
-    private double lastPosition = Double.NaN, lastPower = Double.NaN;
     private long aimUpdateCount = 0;
 
     public Turret(HardwareMap hardwareMap) {
@@ -59,28 +56,14 @@ public class Turret implements Subsystem {
             turretMotor.setDirection(DcMotorEx.Direction.REVERSE);
             turretMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
             turretMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-            turretServo1 = null; turretServo2 = null; turretServo3 = null;
 
-            quadEncoder = hardwareMap.get(DcMotorEx.class, HardwareConstants.quadEncoder);
+//            quadEncoder = hardwareMap.get(DcMotorEx.class, HardwareConstants.quadEncoder);
             limitSwitch = hardwareMap.get(DigitalChannel.class, HardwareConstants.limitSwitch);
             limitSwitch.setMode(DigitalChannel.Mode.INPUT);
         }
-        else {
-            turretServo1 = hardwareMap.get(Servo.class, HardwareConstants.turret1);
-            turretServo1.setDirection(Servo.Direction.REVERSE);
-
-            turretServo2 = hardwareMap.get(Servo.class, HardwareConstants.turret2);
-            turretServo2.setDirection(Servo.Direction.REVERSE);
-
-            turretServo3 = hardwareMap.get(Servo.class, HardwareConstants.turret3);
-            turretServo3.setDirection(Servo.Direction.FORWARD);
-            turretMotor = null;
-            quadEncoder = null;
-            limitSwitch = null;
-        }
 
         crPID.setPID(kP, kI, kD);
-        turretEncoder2 = hardwareMap.get(AnalogInput.class, HardwareConstants.turretEncoder2);
+//        turretEncoder2 = hardwareMap.get(AnalogInput.class, HardwareConstants.turretEncoder2);
     }
 
     @Override
@@ -94,47 +77,49 @@ public class Turret implements Subsystem {
         );
 
         crPID.setPID(kP, kI, kD);
-        setState(RobotStates.turretState);
+        setCRState(RobotStates.turretState);
     }
 
-    public void setState(TurretState state) {
+//    public void setState(TurretState state) {
+//        if (state == null) return;
+//        if (RobotStates.turretState == TurretState.DISABLED && state != TurretState.DISABLED) return;
+//        RobotStates.turretState = state;
+//        calculateTurret();
+//
+//        if (RobotStates.CRTurret) {
+//            setCRState(state);
+//            return;
+//        }
+//
+//        switch (state) {
+//            case MANUAL:
+//                setPosition(manualPosition);
+//                break;
+//            case CONTINUOUS: case SET:
+//                setAngle(targetAngleRad + Math.toRadians(turretOffset * degreesPerTurretTooth));
+//                break;
+//            case TUNING:
+//                setAngle(Math.toRadians(targetAngleTesting));
+//                break;
+//            case CENTER:
+//                setPosition(TurretConstants.forwardPos);
+//                break;
+//            case RIGHTSIDECR: case RIGHTSIDE:
+//                setAngle(Math.toRadians(-90));
+//                break;
+//            case DISABLED:
+//                setPosition(0.5);
+//                break;
+//            default:
+//                break;
+//        }
+//    }
+
+    private void setCRState(TurretState state) {
         if (state == null) return;
         if (RobotStates.turretState == TurretState.DISABLED && state != TurretState.DISABLED) return;
         RobotStates.turretState = state;
         calculateTurret();
-
-        if (RobotStates.CRTurret) {
-            setCRState(state);
-            return;
-        }
-
-        switch (state) {
-            case MANUAL:
-                setPosition(manualPosition);
-                break;
-            case CONTINUOUS:
-            case SET:
-                setAngle(targetAngleRad + Math.toRadians(turretOffset * degreesPerTurretTooth));
-                break;
-            case TUNING:
-                setAngle(Math.toRadians(targetAngleTesting));
-                break;
-            case CENTER:
-                setPosition(TurretConstants.forwardPos);
-                break;
-            case RIGHTSIDECR:
-            case RIGHTSIDE:
-                setAngle(Math.toRadians(-90));
-                break;
-            case DISABLED:
-                setPosition(0.5);
-                break;
-            default:
-                break;
-        }
-    }
-
-    private void setCRState(TurretState state) {
         switch (state) {
             case CONTINUOUS:
             case SET:
@@ -146,8 +131,7 @@ public class Turret implements Subsystem {
             case CENTER:
                 setAngle(0);
                 break;
-            case RIGHTSIDECR:
-            case RIGHTSIDE:
+            case RIGHTSIDECR: case RIGHTSIDE:
                 setAngle(Math.toRadians(-90));
                 break;
             case HOMING:
@@ -177,7 +161,7 @@ public class Turret implements Subsystem {
     }
 
     public int getTicks() {
-        return quadEncoder == null ? 0 : quadEncoder.getCurrentPosition();
+        return turretMotor == null ? 0 : turretMotor.getCurrentPosition();
     }
 
     private void calculateTurret() {
@@ -188,56 +172,38 @@ public class Turret implements Subsystem {
     }
 
     private void setAngle(double radians) {
-        if (RobotStates.CRTurret) {
+//        if (RobotStates.CRTurret) {
             if (!homed) {
                 setPower(0);
                 return;
             }
-            // error = target - angle, wrapped to +-180
             double error = MathUtils.normalizeRadians(radians - getAngle(), false);
-            // power = PID + kF * sign(error) outside 1 deg, kF per direction (and per angle if kFByAngle)
-            double kF = (error > 0) ? NewTurretStuffConstants.kFLeft : NewTurretStuffConstants.kFRight;
-            double friction = Math.abs(error) > Math.toRadians(1) ? kF * Math.signum(error) : 0;
-            setPower(crPID.calculate(0, error) + friction);
-            return;
-        }
-
-        setPosition(TurretConstants.forwardPos + Math.toDegrees(radians) * TurretConstants.posPerDeg);
+            double kF = Math.abs(error) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(error) : 0;
+            setPower(crPID.calculate(0, error) + kF);
+//            return;
+//        }
+//
+//        setPosition(TurretConstants.forwardPos + Math.toDegrees(radians) * TurretConstants.posPerDeg);
     }
 
     public boolean atAngle() {
         return Math.abs(getAngle(AngleUnit.DEGREES) - Math.toDegrees(targetAngleRad)) < degreesThreshold;
     }
 
-    // kF at the current angle, linear between the kFAngleDeg points
-//    private double kF(boolean left) {
-//        if (!NewTurretStuffConstants.kFByAngle) return left ? NewTurretStuffConstants.kFLeft : NewTurretStuffConstants.kFRight;
-//        double[] angles = NewTurretStuffConstants.kFAngleDeg;
-//        double[] kF = left ? NewTurretStuffConstants.kFLeftByAngle : NewTurretStuffConstants.kFRightByAngle;
-//        double deg = Math.toDegrees(getAngle());
-//        if (deg <= angles[0]) return kF[0];
-//        for (int i = 1; i < angles.length; i++) {
-//            if (deg <= angles[i]) return kF[i - 1] + (deg - angles[i - 1]) / (angles[i] - angles[i - 1]) * (kF[i] - kF[i - 1]);
-//        }
-//        return kF[kF.length - 1];
-//    }
-
     public void setPower(double power) {
         if (turretMotor == null) return;
         power = Range.clip(power, -NewTurretStuffConstants.crMaxPower, NewTurretStuffConstants.crMaxPower);
-        if (Math.abs(power - lastPower) < 0.01 && (power != 0 || lastPower == 0)) return;
-        lastPower = power;
-        turretMotor.setPower(power);
+        Writes.power(turretMotor, power);
     }
 
-    private void setPosition(double position) {
-        double clippedPosition = Range.clip(position, 0, 1);
-        if (Math.abs(clippedPosition - lastPosition) < 0.001) return;
-        lastPosition = clippedPosition;
-        turretServo1.setPosition(clippedPosition);
-        turretServo2.setPosition(clippedPosition);
-        turretServo3.setPosition(clippedPosition);
-    }
+//    private void setPosition(double position) {
+//        double clippedPosition = Range.clip(position, 0, 1);
+//        if (Math.abs(clippedPosition - lastPosition) < 0.001) return;
+//        lastPosition = clippedPosition;
+//        turretServo1.setPosition(clippedPosition);
+//        turretServo2.setPosition(clippedPosition);
+//        turretServo3.setPosition(clippedPosition);
+//    }
 
     public void setManualPosition(double position) {
         manualPosition = Range.clip(position, 0, 1);
@@ -251,52 +217,36 @@ public class Turret implements Subsystem {
         return aimUpdateCount;
     }
 
-    public double getPosition() {
-        return turretServo1 == null ? Double.NaN : turretServo1.getPosition();
+    public double getPower() { //using as getPower for now
+        return turretMotor.getPower();
+//        return turretServo1 == null ? Double.NaN : turretServo1.getPosition();
     }
 
-    public double getServo2Position() {
-        return turretServo2 == null ? Double.NaN : turretServo2.getPosition();
-    }
+//    public double getServo2Position() {
+//        return turretServo2 == null ? Double.NaN : turretServo2.getPosition();
+//    }
+//
+//    public double getServo3Position() {
+//        return turretServo3 == null ? Double.NaN : turretServo3.getPosition();
+//    }
 
-    public double getServo3Position() {
-        return turretServo3 == null ? Double.NaN : turretServo3.getPosition();
-    }
-
-    public double getEncoderVoltage() {
-        if (turretEncoder2 == null) return Double.NaN;
-        return turretEncoder2.getVoltage();
-    }
 
     public double getAngle() {
         if (RobotStates.CRTurret){
-            if (quadEncoder == null) return Double.NaN;
-            // deg = switchDeg + encoderSign * (ticks - ticksI) * ticksToDeg
+            if (turretMotor == null) return Double.NaN;
             double deg = NewTurretStuffConstants.switchDeg
-                    + NewTurretStuffConstants.encoderSign * (quadEncoder.getCurrentPosition() - ticksI) * ticksToDeg;
+                    + NewTurretStuffConstants.encoderSign * (getTicks() - ticksI) * ticksToDeg;
             return MathUtils.normalizeRadians(Math.toRadians(deg), false);
         } else {
-            if (turretEncoder2 == null) return Double.NaN;
-            double encoderRadians = MathUtils.normalizeRadians((TurretConstants.encoderZeroVoltage - getEncoderVoltage()) / turretEncoder2.getMaxVoltage() * 2 * Math.PI, false);
-            return MathUtils.normalizeRadians(encoderRadians * TurretConstants.turretRadiansPerServoRadian(), false);
+//            if (turretEncoder2 == null) return Double.NaN;
+//            double encoderRadians = MathUtils.normalizeRadians((TurretConstants.encoderZeroVoltage - getEncoderVoltage()) / turretEncoder2.getMaxVoltage() * 2 * Math.PI, false);
+//            return MathUtils.normalizeRadians(encoderRadians * TurretConstants.turretRadiansPerServoRadian(), false);
         }
+        return 0;
     }
 
     public double getAngle(AngleUnit unit) {
         return unit.fromRadians(getAngle());
-    }
-
-    public double getEncoder2Voltage() {
-        return turretEncoder2 == null ? Double.NaN : turretEncoder2.getVoltage();
-    }
-
-    public double getEncoder2Angle() {
-        if (turretEncoder2 == null) return Double.NaN;
-        return MathUtils.normalizeRadians((TurretConstants.encoder2ZeroVoltage - getEncoder2Voltage()) / turretEncoder2.getMaxVoltage() * 2 * Math.PI, false);
-    }
-
-    public double getEncoder2Angle(AngleUnit unit) {
-        return unit.fromRadians(getEncoder2Angle());
     }
 
     public enum TurretState {

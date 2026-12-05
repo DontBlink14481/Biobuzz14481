@@ -93,8 +93,6 @@ public class TestTele extends LinearOpMode {
             MyTelem.addData("pose heading deg", Math.toDegrees(Robot.pose.heading()));
             MyTelem.addData("turret state", RobotStates.turretState);
             MyTelem.addData("goal", Robot.goal);
-            MyTelem.addData("turret position", robot.turret.getPosition());
-            MyTelem.addData("turret servo 2 position", robot.turret.getServo2Position());
             MyTelem.addData("turret error deg", AngleUnit.normalizeDegrees(
                     Math.toDegrees(robot.turret.getTargetAngle() - robot.turret.getAngle())));
             MyTelem.addData("distance in", ShooterCalculator.distance(turretPose, goalPose));
@@ -103,10 +101,6 @@ public class TestTele extends LinearOpMode {
             MyTelem.addData("goal dx in", goalPose.x() - turretPose.x());
             MyTelem.addData("goal dy in", goalPose.y() - turretPose.y());
             MyTelem.addData("turret field heading deg", Math.toDegrees(turretPose.heading()));
-            MyTelem.addData("turret angle deg", Math.toDegrees(robot.turret.getAngle()));
-            MyTelem.addData("turret encoder voltage", robot.turret.getEncoderVoltage());
-            MyTelem.addData("turret encoder 2 voltage", robot.turret.getEncoder2Voltage());
-            MyTelem.addData("turret encoder 2 angle deg", robot.turret.getEncoder2Angle(AngleUnit.DEGREES));
             if (RobotStates.shooterState == Shooter.ShooterState.AUTO) {
                 MyTelem.addData("model hood deg", Math.toDegrees(shot.hoodAngleRad));
                 MyTelem.addData("shot valid", shot.valid);
