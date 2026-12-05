@@ -57,7 +57,7 @@ public class Turret implements Subsystem {
             turretMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
             turretMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
-//            quadEncoder = hardwareMap.get(DcMotorEx.class, HardwareConstants.quadEncoder);
+            quadEncoder = hardwareMap.get(DcMotorEx.class, HardwareConstants.quadEncoder);
             limitSwitch = hardwareMap.get(DigitalChannel.class, HardwareConstants.limitSwitch);
             limitSwitch.setMode(DigitalChannel.Mode.INPUT);
         }
@@ -161,7 +161,7 @@ public class Turret implements Subsystem {
     }
 
     public int getTicks() {
-        return turretMotor == null ? 0 : turretMotor.getCurrentPosition();
+        return quadEncoder == null ? 0 : quadEncoder.getCurrentPosition();
     }
 
     private void calculateTurret() {
@@ -173,13 +173,13 @@ public class Turret implements Subsystem {
 
     private void setAngle(double radians) {
 //        if (RobotStates.CRTurret) {
-            if (!homed) {
-                setPower(0);
-                return;
-            }
-            double error = MathUtils.normalizeRadians(radians - getAngle(), false);
-            double kF = Math.abs(error) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(error) : 0;
-            setPower(crPID.calculate(0, error) + kF);
+        if (!homed) {
+            setPower(0);
+            return;
+        }
+        double error = MathUtils.normalizeRadians(radians - getAngle(), false);
+        double kF = Math.abs(error) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(error) : 0;
+        setPower(crPID.calculate(0, error) + kF);
 //            return;
 //        }
 //

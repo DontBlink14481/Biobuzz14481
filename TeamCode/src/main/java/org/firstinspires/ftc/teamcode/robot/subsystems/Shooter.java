@@ -21,8 +21,6 @@ import java.util.function.BooleanSupplier;
 
 public class Shooter implements Subsystem {
 
-    private static final double TICKS_PER_REV = 28;
-
     private final DcMotorEx shooterMotors;
     private final Servo hoodServo, shiftServo;
     private BooleanSupplier nectarModeSupplier = () -> false;
@@ -116,7 +114,7 @@ public class Shooter implements Subsystem {
     }
 
     public double getRPM() {
-        return Math.abs(shooterMotors.getVelocity()) * 60.0 / TICKS_PER_REV;
+        return Math.abs(shooterMotors.getVelocity()) * 60.0 / ShooterConstants.ticksPerRev;
     }
 
     public boolean atRPM() {

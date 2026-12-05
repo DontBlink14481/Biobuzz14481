@@ -9,6 +9,7 @@ public class ShooterConstants {
     public static double rpmTolerance = 50;
     public static double kF = 0;
     public static double spinUpTimeout = 3000;
+    public static double ticksPerRev = 28;
 
     public static double hoodMin = 0.6, hoodMax = 0.71;
     public static double hoodMinDeg = 63, hoodMaxDeg = 70;
