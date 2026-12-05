@@ -81,7 +81,8 @@ public class Intake implements Subsystem {
                 break;
         }
 
-        if (transferMotor.getCurrent(CurrentUnit.AMPS) > IntakeConstants.transferCurrentLimit) {
+        if (RobotStates.blockerState == Blocker.BlockerState.BLOCKED
+                && transferMotor.getCurrent(CurrentUnit.AMPS) > IntakeConstants.transferCurrentLimit) {
             Writes.power(transferMotor, 0);
         }
     }
