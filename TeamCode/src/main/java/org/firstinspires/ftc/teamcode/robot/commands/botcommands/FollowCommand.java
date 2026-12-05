@@ -8,9 +8,9 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
-import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 
 public class FollowCommand extends SequentialCommandGroup {
     private final Robot robot;
@@ -24,10 +24,10 @@ public class FollowCommand extends SequentialCommandGroup {
     }
 
     public Command withFlowerOn() {
-        return alongWith(new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.ON));
+        return alongWith(new FlowerCommand(robot, Flower.FlowerState.ON));
     }
 
     public Command withFlowerOff() {
-        return alongWith(new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.OFF));
+        return alongWith(new FlowerCommand(robot, Flower.FlowerState.OFF));
     }
 }

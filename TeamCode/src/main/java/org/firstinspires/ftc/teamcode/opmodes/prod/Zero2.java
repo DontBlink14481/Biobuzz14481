@@ -25,11 +25,11 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.ShooterCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
-import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
@@ -130,11 +130,11 @@ public class Zero2 extends LinearOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
                 .whenPressed(new ParallelCommandGroup(
-                        new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.ON),
+                        new FlowerCommand(robot, Flower.FlowerState.ON),
                         new IntakeCommand(robot, Intake.IntakeState.IN)
                 ))
                 .whenReleased(new ParallelCommandGroup(
-                        new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.OFF),
+                        new FlowerCommand(robot, Flower.FlowerState.OFF),
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)

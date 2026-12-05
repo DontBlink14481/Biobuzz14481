@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
-import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
@@ -60,7 +60,7 @@ public class PartnerThreeTip extends OpMode {
         RobotStates.turretState = RobotStates.CRTurret
                 ? Turret.TurretState.HOMING : Turret.TurretState.RIGHTSIDE;
         Turret.turretOffset = 0;
-        RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
+        RobotStates.flowerState = Flower.FlowerState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
 
@@ -79,7 +79,7 @@ public class PartnerThreeTip extends OpMode {
         if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) {
             RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
         }
-        robot.flowerIntake.periodic();
+        robot.flower.periodic();
 
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
@@ -141,7 +141,7 @@ public class PartnerThreeTip extends OpMode {
 //                new WaitUntilCommand(robot.turret::atAngle).withTimeout(1000),
                 new ShootCommand(robot, shotCount + 1),
                 new FollowCommand(robot, Sid.path6(), pathTimeoutMs).withFlowerOn(),
-                new IntakeForTimeCommand(robot, flowerIntakeMs),
+                new IntakeForTimeCommand(robot, flowerMs),
                 new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
                 new FollowCommand(robot, Sid.path8(), longPathTimeoutMs).withFlowerOff(),

@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
-import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
@@ -50,7 +50,7 @@ public class HumanThreeTip extends OpMode {
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = Turret.TurretState.SET;
-        RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
+        RobotStates.flowerState = Flower.FlowerState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
 
@@ -84,7 +84,7 @@ public class HumanThreeTip extends OpMode {
         allianceSelection.update();
         robot.updatePose();
         robot.turret.periodic();
-        robot.flowerIntake.periodic();
+        robot.flower.periodic();
 
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);

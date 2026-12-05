@@ -21,10 +21,10 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
-import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
@@ -61,7 +61,7 @@ public class SidThreeTip extends OpMode {
         robot.follower.setPose(start.pose());
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
-        RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
+        RobotStates.flowerState = Flower.FlowerState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
 //        Constants.foresightConfig.brakeAggression.set(0.8);
@@ -80,7 +80,7 @@ public class SidThreeTip extends OpMode {
         robot.updatePose();
         robot.turret.periodic();
         if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
-        robot.flowerIntake.periodic();
+        robot.flower.periodic();
 
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
@@ -171,7 +171,7 @@ public class SidThreeTip extends OpMode {
                 new FollowCommand(robot, Sid.path2(), longPathTimeoutMs),
                 new ParallelCommandGroup(
                         new ShootCommand(robot, shotCount),
-                        new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.ON)
+                        new FlowerCommand(robot, Flower.FlowerState.ON)
                 ),
                 new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount + 2),
@@ -186,7 +186,7 @@ public class SidThreeTip extends OpMode {
 //                new WaitUntilCommand(robot.turret::atAngle).withTimeout(1000),
                 new ShootCommand(robot, shotCount + 1),
                 new FollowCommand(robot, Sid.path6(), pathTimeoutMs).withFlowerOn(),
-                new IntakeForTimeCommand(robot, flowerIntakeMs),
+                new IntakeForTimeCommand(robot, flowerMs),
                 new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
                 new FollowCommand(robot, Sid.path8(), longPathTimeoutMs)

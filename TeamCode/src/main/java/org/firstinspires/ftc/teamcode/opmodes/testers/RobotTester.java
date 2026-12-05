@@ -8,9 +8,9 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerIntakeCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TelemCommand;
-import org.firstinspires.ftc.teamcode.robot.subsystems.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
@@ -29,7 +29,7 @@ public class RobotTester extends OpMode {
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = Turret.TurretState.HOMING;
-        RobotStates.flowerIntakeState = FlowerIntake.FlowerIntakeState.OFF;
+        RobotStates.flowerState = Flower.FlowerState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
 
@@ -39,7 +39,7 @@ public class RobotTester extends OpMode {
     public void init_loop() {
         robot.updatePose();
         robot.clearBulkCache();
-        robot.turret.periodic(); robot.flowerIntake.periodic();
+        robot.turret.periodic(); robot.flower.periodic();
 
         if(robot.turret.isHomed()){
             RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
@@ -49,7 +49,7 @@ public class RobotTester extends OpMode {
     @Override
     public void start() {
         CommandGroupBase test = new SequentialCommandGroup(
-            new TelemCommand("Flower Intake State", "Untested"),
+            new TelemCommand("Flower State", "Untested"),
             new TelemCommand("Turret State", "Untested"),
             new TelemCommand("Intake & Transfer State", "Untested"),
             new TelemCommand("Blocker State", "Untested"),
@@ -59,11 +59,11 @@ public class RobotTester extends OpMode {
             new TelemCommand("Drivetrain State", "Untested"),
             new TelemCommand("Testing State", "Not Testing"),
 
-            new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.ON),
+            new FlowerCommand(robot, Flower.FlowerState.ON),
             new WaitCommand(1000),
-            new FlowerIntakeCommand(robot, FlowerIntake.FlowerIntakeState.OFF),
+            new FlowerCommand(robot, Flower.FlowerState.OFF),
             new WaitCommand(1000),
-                new TelemCommand("Flower Intake State", "Tested")
+                new TelemCommand("Flower State", "Tested")
 
 
         );
