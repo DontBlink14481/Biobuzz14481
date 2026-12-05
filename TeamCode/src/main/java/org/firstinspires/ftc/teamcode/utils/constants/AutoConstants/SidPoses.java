@@ -8,46 +8,27 @@ import org.firstinspires.ftc.teamcode.utils.DashPose;
 @Config
 public class SidPoses {
 
-    public static DashPose start = new DashPose(40, 16, 180);
-    public static DashPose measuredStart = new DashPose(41.25, 18.15, 180);
+    public static DashPose start = new DashPose(36.5, 18.75, 90);
+    public static DashPose point1 = new DashPose(8, 7, 180);
 
-    public static DashPose point1 = new DashPose(4, 4.5, 180);
-//    public static DashPose point1Control1 = new DashPose(40, 14);
-//    public static DashPose point1Control2 = new DashPose(15.5, 2.16);
-    public static double point1TurnFrom = 180, point1TurnMid = 205, point1TurnTo = 180;
+    public static DashPose point2 = new DashPose(40, 114, 90);
+    public static DashPose point2Control1 = new DashPose(24, 7);
+    public static DashPose point2Control2 = new DashPose(40, 108);
 
-    public static DashPose point2 = new DashPose(46, 120, 90);
-    public static DashPose point2Control1 = new DashPose(24, 6.75);
-    public static DashPose point2Control2 = new DashPose(44, 110);
-    public static double point2TurnFrom = 180, point2TurnTo = 90;
-    public static DashPose point3 = new DashPose(48, 127, 90);
+    public static DashPose point3 = new DashPose(46, 124, 90);
 
-    public static DashPose point4 = new DashPose(44, 117, 90);
+    public static DashPose point4 = new DashPose(7, 102, 270);
+    public static DashPose point4Control1 = new DashPose(46, 110);
+    public static DashPose point4Control2 = new DashPose(7, 116);
 
-    public static DashPose point5 = new DashPose(28, 130, 180);
-    public static DashPose point5Control1 = new DashPose(44, 132);
+    public static DashPose point5 = new DashPose(38, 14, 270);
+    public static DashPose point5Control1 = new DashPose(20, 114);
+    public static DashPose point5Control2 = new DashPose(38, 114);
 
-    public static DashPose point6 = new DashPose(36, 14, 90);
-    public static DashPose point6Control1 = new DashPose(28, 14);
-    public static double point6TurnFrom = 180;
+    public static DashPose point6 = new DashPose(12, 46, 180);
+    public static DashPose point6Control1 = new DashPose(24, 46);
 
-    public static DashPose point7 = new DashPose(13, 48, 180);
-    public static DashPose point7Control1 = new DashPose(36, 48);
-
-    public static DashPose point8 = new DashPose(36, 14, 90);
-    public static DashPose point8Control1 = new DashPose(30, 46);
-
-    public static DashPose point9 = new DashPose(15, 94, 104.9951);
-
-    public static Pose routePose(DashPose point) {
-        return routePose(point, point.headingDeg);
-    }
-
-    public static Pose routePose(DashPose point, double headingDeg) {
-        return new Pose(
-                point.x + (measuredStart.x - start.x),
-                point.y + (measuredStart.y - start.y),
-                Math.toRadians(headingDeg)
-        );
-    }
+    public static DashPose point7 = new DashPose(38, 14, 90);
+    public static DashPose point8 = new DashPose(8, 68, 90);
+    public static DashPose point9 = new DashPose(8, 90, 90);
 }

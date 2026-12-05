@@ -5,38 +5,38 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.command.Subsystem;
 
-import org.firstinspires.ftc.teamcode.utils.constants.FlowerIntakeConstants;
+import org.firstinspires.ftc.teamcode.utils.constants.FlowerConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
-public class FlowerIntake implements Subsystem {
+public class Flower implements Subsystem {
 
-    private final Servo flowerIntakeServo;
+    private final Servo flowerServo;
 
-    public FlowerIntake(HardwareMap hardwareMap) {
-        flowerIntakeServo = hardwareMap.get(Servo.class, HardwareConstants.flowerIntake);
+    public Flower(HardwareMap hardwareMap) {
+        flowerServo = hardwareMap.get(Servo.class, HardwareConstants.flower);
     }
 
     @Override
     public void periodic() {
-        setState(RobotStates.flowerIntakeState);
+        setState(RobotStates.flowerState);
     }
 
-    public void setState(FlowerIntakeState state) {
+    public void setState(FlowerState state) {
         if (state == null) return;
-        RobotStates.flowerIntakeState = state;
+        RobotStates.flowerState = state;
 
         switch (state) {
             case ON:
-                Writes.position(flowerIntakeServo, FlowerIntakeConstants.on);
+                Writes.position(flowerServo, FlowerConstants.on);
                 break;
             case OFF:
-                Writes.position(flowerIntakeServo, FlowerIntakeConstants.off);
+                Writes.position(flowerServo, FlowerConstants.off);
                 break;
         }
     }
 
-    public enum FlowerIntakeState {
+    public enum FlowerState {
         ON, OFF
     }
 }
