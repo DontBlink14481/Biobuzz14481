@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.commands.botcommands;
 
 import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
@@ -12,19 +12,48 @@ import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCo
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.IntakeConstants;
+import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
 public class ShootCommand extends SequentialCommandGroup {
 
     private final Robot robot;
+    private double fedMs;
 
     public ShootCommand(Robot robot) {
-        this(robot, Double.POSITIVE_INFINITY);
+        this(robot, Integer.MAX_VALUE);
     }
 
     public ShootCommand(Robot robot, int count) {
-        this(robot, count * IntakeConstants.feedPerPiece);
+        this.robot = robot;
+
+        SequentialCommandGroup switches = new SequentialCommandGroup();
+        for (int i = 0; i < 8; i++) {
+            switches.addCommands(
+                    new WaitUntilCommand(() -> !robot.intake.servosSettled()),
+                    new IntakeCommand(robot, Intake.IntakeState.HOLD),
+                    new WaitUntilCommand(this::ready).withTimeout(Math.round(IntakeConstants.holdMaxMs)),
+                    new IntakeCommand(robot, Intake.IntakeState.IN)
+            );
+        }
+
+        addCommands(
+                new BlockerCommand(robot, Blocker.BlockerState.BLOCKED),
+                new ParallelRaceGroup(
+                    new WaitUntilCommand(this::ready),
+                    new WaitCommand((Math.round(ShooterConstants.spinUpTimeout)))
+                ),
+                new InstantCommand(() -> fedMs = 0),
+                new BlockerCommand(robot, Blocker.BlockerState.UNBLOCKED),
+                new IntakeCommand(robot, Intake.IntakeState.IN),
+                new ParallelRaceGroup(
+                        new WaitUntilCommand(() -> (fedMs += RobotStates.intakeState == Intake.IntakeState.IN ? Robot.loopMs : 0)
+                                >= count * IntakeConstants.feedPerPiece),
+                        switches
+                )
+        );
+        addRequirements(robot.intake, robot.blocker);
     }
 
     public Command afterDelay(long waitMs) {
@@ -34,28 +63,14 @@ public class ShootCommand extends SequentialCommandGroup {
         );
     }
 
-    private ShootCommand(Robot robot, double feedMs) {
-        this.robot = robot;
-        addCommands(
-                new ParallelCommandGroup(
-                        new BlockerCommand(robot, Blocker.BlockerState.BLOCKED)
-                ),
-                new ParallelRaceGroup(
-                        new WaitUntilCommand(robot.shooter::atRPM),
-                        new WaitCommand(Math.round(ShooterConstants.spinUpTimeout))
-                ),
-                new ParallelCommandGroup(
-                        new BlockerCommand(robot, Blocker.BlockerState.UNBLOCKED),
-                        new IntakeCommand(robot, Intake.IntakeState.IN)
-                ),
-                new NectarPauseCommand(robot, feedMs)
-        );
-        addRequirements(robot.intake, robot.blocker);
+    private boolean ready() {
+        return robot.intake.servosSettled() && robot.shooter.atRPM();
     }
 
     @Override
     public void end(boolean interrupted) {
         super.end(interrupted);
         robot.blocker.setState(Blocker.BlockerState.BLOCKED);
+        if (RobotStates.intakeState == Intake.IntakeState.HOLD) robot.intake.setState(Intake.IntakeState.IN);
     }
 }

@@ -8,6 +8,7 @@ import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.tar
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.ticksI;
 import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.ticksToDeg;
 
+import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -38,6 +39,8 @@ public class Turret implements Subsystem {
     public DcMotorEx quadEncoder;
     public DigitalChannel limitSwitch;
     private PIDController crPID = new PIDController(kP, kI, kD);
+    private PIDController closePID = new PIDController(NewTurretStuffConstants.closeKP, NewTurretStuffConstants.closeKI, NewTurretStuffConstants.closeKD);
+    private boolean wasClose = false;
 
     public static Pose pose = new Pose(0, 0, 0);
     public static double turretOffset = 0;
@@ -77,6 +80,7 @@ public class Turret implements Subsystem {
         );
 
         crPID.setPID(kP, kI, kD);
+        closePID.setPID(NewTurretStuffConstants.closeKP, NewTurretStuffConstants.closeKI, NewTurretStuffConstants.closeKD);
         setCRState(RobotStates.turretState);
     }
 
@@ -160,6 +164,11 @@ public class Turret implements Subsystem {
         return homed;
     }
 
+    public void zeroForward() {
+        ticksI = getTicks() + NewTurretStuffConstants.switchDeg / (NewTurretStuffConstants.encoderSign * ticksToDeg);
+        homed = true;
+    }
+
     public int getTicks() {
         return quadEncoder == null ? 0 : quadEncoder.getCurrentPosition();
     }
@@ -178,8 +187,11 @@ public class Turret implements Subsystem {
             return;
         }
         double error = MathUtils.normalizeRadians(radians - getAngle(), false);
+        boolean close = Math.abs(error) < Math.toRadians(NewTurretStuffConstants.closeRangeDeg);
+        if (close != wasClose) (close ? closePID : crPID).reset();
+        wasClose = close;
         double kF = Math.abs(error) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(error) : 0;
-        setPower(crPID.calculate(0, error) + kF);
+        setPower((close ? closePID : crPID).calculate(0, error) + kF);
 //            return;
 //        }
 //
@@ -251,5 +263,10 @@ public class Turret implements Subsystem {
 
     public enum TurretState {
         MANUAL, CONTINUOUS, SET, CENTER, OFF, DISABLED, TUNING, RIGHTSIDECR, RIGHTSIDE, OPEN, HOMING
+    }
+
+    public void debugTurret(){
+        MyTelem.addData("turret target angle", Math.toDegrees(targetAngleRad));
+        MyTelem.addData("turret current angle", getAngle(AngleUnit.DEGREES));
     }
 }

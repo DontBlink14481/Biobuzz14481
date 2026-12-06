@@ -75,6 +75,8 @@ public class Shooter implements Subsystem {
             power = 0;
         } else if (getRPM() < ShooterConstants.targetRPM) {
             power = 1;
+        } else if (getRPM() > ShooterConstants.targetRPM + ShooterConstants.brakeAboveRpm) {
+            power = -ShooterConstants.brakePower;
         } else {
             double hold = ShooterConstants.kF * ShooterConstants.targetRPM / ShooterConstants.maxRPM;
             power = Range.clip(hold * RobotConstants.nominalVoltage / RobotConstants.voltage, 0, 1);

@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
-// no Turret class, no PID, no Writes: stick x -> motor power
 @TeleOp(name = "Motor Turret 0 Raw")
 public class MotorTurretRaw extends LinearOpMode {
     public void runOpMode() {
@@ -19,8 +18,6 @@ public class MotorTurretRaw extends LinearOpMode {
         DigitalChannel limitSwitch = hardwareMap.get(DigitalChannel.class, HardwareConstants.limitSwitch);
         limitSwitch.setMode(DigitalChannel.Mode.INPUT);
 
-        telemetry.addLine("gamepad1 left stick x = power. dpad left = -0.6, dpad right = +0.6");
-        telemetry.update();
         waitForStart();
 
         while (opModeIsActive()) {

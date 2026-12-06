@@ -7,6 +7,7 @@ public class ShooterConstants {
     public static double restingRPM = 2900;
     public static double maxRPM = 6000;
     public static double rpmTolerance = 50;
+    public static double brakePower = 0.2, brakeAboveRpm = 100;
     public static double kF = 0;
     public static double spinUpTimeout = 3000;
     public static double ticksPerRev = 28;
@@ -21,7 +22,7 @@ public class ShooterConstants {
     public static double speedPerRPM = 0.076;
     public static double hoodScalar = 0.72;
     public static double distanceOffset = -1.25;
-    public static double pollenAimDepth = 4; // inches
+    public static double pollenAimDepth = 4;
     public static boolean useCalculator = true;
     public static double fixedRPM = 3190, fixedHood = 0.60;
 

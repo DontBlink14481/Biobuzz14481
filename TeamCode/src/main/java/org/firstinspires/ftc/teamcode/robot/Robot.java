@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Limelight;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
@@ -62,6 +63,7 @@ public class Robot {
     public Shooter shooter;
     public Blocker blocker;
     public Flower flower;
+    public Limelight limelight;
 
     public Robot(HardwareMap hardwareMap) {
         this(hardwareMap, true);
@@ -81,6 +83,7 @@ public class Robot {
         ShooterCalculator.buildTable();
         blocker = new Blocker(hardwareMap);
         flower = new Flower(hardwareMap);
+        limelight = new Limelight(hardwareMap);
 
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
@@ -88,7 +91,7 @@ public class Robot {
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
         RobotConstants.voltage = voltageSensor.getVoltage();
 
-        CommandScheduler.getInstance().registerSubsystem(intake, turret, shooter, blocker, flower);
+        CommandScheduler.getInstance().registerSubsystem(intake, turret, shooter, blocker, flower, limelight);
     }
 
     public void update() {
@@ -161,5 +164,6 @@ public class Robot {
     public void stop() {
         CommandScheduler.getInstance().reset();
         clearBulkCache();
+        limelight.stop();
     }
 }

@@ -33,6 +33,7 @@ import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
 @Config
@@ -81,6 +82,7 @@ public class Zero2Field extends LinearOpMode {
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
+        if (NewTurretStuffConstants.noLimit) robot.turret.zeroForward();
         RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
 
         operator.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(

@@ -10,9 +10,10 @@ public class IntakeConstants {
     public static double transferCurrentLimit = 4;
 
     public static double pollenPos = 0.65, nectarPos = 0.50;
-    public static int nectarDelayMs = 50;
-    public static double nectarPauseMs = 250;
-    public static double nectarPrepMs = 150, nectarPrepMaxMs = 600;
+    public static double nectarConfirmMs = 30;
+    public static int nectarDelayMs = 250;
+    public static double servoMoveMs = 150;
+    public static double holdMaxMs = 1000;
     public static double feedPerPiece = 400;
 
 }

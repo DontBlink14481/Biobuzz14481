@@ -39,4 +39,7 @@ public class HardwareConstants {
 
     // Flower
     public static String flower = "flower";
+
+    // Limelight
+    public static String limelight = "limelight";
 }

@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Subsystem;
 
 import org.firstinspires.ftc.teamcode.utils.constants.IntakeConstants;
@@ -26,7 +27,8 @@ public class Intake implements Subsystem {
     public boolean leftTriggered, rightTriggered;
 
     private boolean inNectarMode = false;
-    private long lastTriggerNanos = 0;
+    private final ElapsedTime beamTimer = new ElapsedTime();
+    private final ElapsedTime modeTimer = new ElapsedTime();
 
     public Intake(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.intake);
@@ -36,7 +38,7 @@ public class Intake implements Subsystem {
 
         transferMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.transfer);
         transferMotor.setDirection(DcMotorEx.Direction.REVERSE);
-        transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         transferMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         pinchServo = hardwareMap.get(Servo.class, HardwareConstants.pinch);
@@ -67,6 +69,10 @@ public class Intake implements Subsystem {
                 Writes.power(intakeMotor, IntakeConstants.outPower);
                 Writes.power(transferMotor, IntakeConstants.transferOutPower);
                 break;
+            case HOLD:
+                Writes.power(intakeMotor, IntakeConstants.inPower);
+                Writes.power(transferMotor, 0);
+                break;
             case TRANSFER_ONLY:
                 Writes.power(intakeMotor, 0);
                 Writes.power(transferMotor, IntakeConstants.transferInPower * RobotConstants.nominalVoltage / RobotConstants.voltage);
@@ -88,23 +94,26 @@ public class Intake implements Subsystem {
     }
 
     private void updateNectarMode() {
+        boolean wasTriggered = leftTriggered;
         leftTriggered = leftBeamBreak.getState();
         rightTriggered = rightBeamBreak.getState();
+        if (leftTriggered != wasTriggered) beamTimer.reset();
 
-        if (elementMode != ElementMode.DETECT) {
-            inNectarMode = elementMode == ElementMode.NECTAR;
-            return;
-        }
+        boolean nectar = inNectarMode;
+        if (elementMode != ElementMode.DETECT) nectar = elementMode == ElementMode.NECTAR;
+        else if (leftTriggered && beamTimer.milliseconds() >= IntakeConstants.nectarConfirmMs) nectar = true;
+        else if (!leftTriggered && beamTimer.milliseconds() >= IntakeConstants.nectarDelayMs) nectar = false;
 
-        boolean triggered = leftTriggered;
-        if (triggered) lastTriggerNanos = System.nanoTime();
-
-        double elapsedMs = (System.nanoTime() - lastTriggerNanos) / 1e6;
-        inNectarMode = elapsedMs < IntakeConstants.nectarDelayMs;
+        if (nectar != inNectarMode) modeTimer.reset();
+        inNectarMode = nectar;
     }
 
     public boolean inNectarMode() {
         return inNectarMode;
+    }
+
+    public boolean servosSettled() {
+        return modeTimer.milliseconds() >= IntakeConstants.servoMoveMs;
     }
 
     public void setElementMode(ElementMode elementMode) {
@@ -116,6 +125,6 @@ public class Intake implements Subsystem {
     }
 
     public enum IntakeState {
-        IN, OUT, TRANSFER_ONLY, OFF, DISABLED
+        IN, OUT, HOLD, TRANSFER_ONLY, OFF, DISABLED
     }
 }
