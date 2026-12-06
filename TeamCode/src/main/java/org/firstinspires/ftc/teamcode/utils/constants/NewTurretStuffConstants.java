@@ -4,7 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public class NewTurretStuffConstants {
-    public static double ticksToDeg = 360.0 / 853;
+    public static double ticksToDeg = 360.0 * 18 / (4096.0 * 103);
     public static double switchDeg = 26.7;
     public static double encoderSign = 1;
 
