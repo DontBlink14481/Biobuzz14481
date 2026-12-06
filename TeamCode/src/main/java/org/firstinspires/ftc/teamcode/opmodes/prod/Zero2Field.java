@@ -81,7 +81,7 @@ public class Zero2Field extends LinearOpMode {
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
-        RobotStates.turretState = Turret.TurretState.CONTINUOUS;
+        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
 
         operator.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(
                 new SequentialCommandGroup(
@@ -96,7 +96,7 @@ public class Zero2Field extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
-        new Trigger(() -> isStarted() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
+        new Trigger(() -> isStarted() && robot.turret.isHomed() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
                 .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
                 .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
 
@@ -167,6 +167,7 @@ public class Zero2Field extends LinearOpMode {
             MyTelem.addData("turret angle", Math.toDegrees(robot.turret.getAngle()));
             MyTelem.addData("turret power", robot.turret.getPower());
             robot.update();
+            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.CONTINUOUS;
         }
 
         Turret.turretOffset = 0;
