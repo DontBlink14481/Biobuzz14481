@@ -80,8 +80,9 @@ public class Zero2 extends LinearOpMode {
         GamepadEx operator=new GamepadEx(gamepad2);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
+
         if (NewTurretStuffConstants.noLimit) robot.turret.zeroForward();
-        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
+        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CENTER : Turret.TurretState.HOMING;
 
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 

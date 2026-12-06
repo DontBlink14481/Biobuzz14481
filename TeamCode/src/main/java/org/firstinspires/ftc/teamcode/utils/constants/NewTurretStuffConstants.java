@@ -8,7 +8,7 @@ public class NewTurretStuffConstants {
     public static double switchDeg = 26.7;
     public static double encoderSign = 1;
 
-    public static double kP = 0.6;
+    public static double kP = 0.4;
     public static double kI = 0;
     public static double kD = 0.03;
     public static double kF = 0.3;
