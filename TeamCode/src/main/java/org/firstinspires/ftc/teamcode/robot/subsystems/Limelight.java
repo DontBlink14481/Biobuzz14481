@@ -55,19 +55,19 @@ public class Limelight implements Subsystem {
     private CellState getCell(int id) {
         if (Robot.alliance == Robot.Alliance.RED) {
             if (id >= 30 && id <= 33) {
-                return CellState.FAR;
+                return CellState.LEFT;
             }
             if (id >= 34 && id <= 37) {
-                return CellState.AUDIENCE;
+                return CellState.RIGHT;
             }
         }
 
         if (Robot.alliance == Robot.Alliance.BLUE) {
             if (id >= 38 && id <= 41) {
-                return CellState.AUDIENCE;
+                return CellState.LEFT;
             }
             if (id >= 42 && id <= 45) {
-                return CellState.FAR;
+                return CellState.RIGHT;
             }
         }
         return null;
@@ -89,8 +89,7 @@ public class Limelight implements Subsystem {
         if (limelight != null) limelight.stop();
     }
 
-    //red: far 30-33, audience 34-37. blue: audience 38-41, far 42-45
     public enum CellState {
-        AUDIENCE, FAR
+        LEFT, RIGHT
     }
 }
