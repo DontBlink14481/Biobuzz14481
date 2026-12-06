@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public class IntakeConstants {
 
-    public static double inPower = 1.0, outPower = -0.5;
+    public static double inPower = 1.0, outPower = -0.8;
     public static double transferInPower = 1, transferOutPower = -0.5;
     public static double transferCurrentLimit = 4;
 
