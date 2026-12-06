@@ -101,6 +101,12 @@ public class ShooterCalculator {
         return Range.scale(hood, ShooterConstants.hoodMin, ShooterConstants.hoodMax, min, max);
     }
 
+    public static double angleToHood(double angleRad) {
+        double min = Math.toRadians(ShooterConstants.hoodMinDeg);
+        double max = Math.toRadians(ShooterConstants.hoodMaxDeg);
+        return Range.scale(angleRad, min, max, ShooterConstants.hoodMin, ShooterConstants.hoodMax);
+    }
+
     private static double launchAngle(double hood) {
         if (hood <= 0.66) return Range.scale(hood, 0.60, 0.66, angle60, angle66);
         return Range.scale(hood, 0.66, 0.71, angle66, angle71);
@@ -115,21 +121,39 @@ public class ShooterCalculator {
         return values[values.length - 1];
     }
 
+    static double flightTime(Pose turretPose, Pose goalPose, boolean nectar) {
+        CalculationResult shot = calculate(turretPose, goalPose, nectar);
+        double rpm = Math.min(shot.rpm, ShooterConstants.maxRPM);
+        double d = distance(turretPose, goalPose) + ShooterConstants.distanceOffset;
+        if (!nectar) d += ShooterConstants.pollenAimDepth;
+        if (!shot.valid || !Double.isFinite(rpm) || rpm <= 0 || d <= 0) return Double.NaN;
+        
+        double hood = Math.max(POLLEN_HOOD[POLLEN_HOOD.length - 1], angleToHood(shot.hoodAngleRad));
+        double theta = Math.toRadians(launchAngle(hood));
+        return simulate(rpm * speedPerRPM, theta, d, true);
+    }
+
     // a_x = -lift*v0*v_y - drag*|v|*v_x
     // a_y = -g + lift*v0*v_x - drag*|v|*v_y
     private static double heightAt(double v0, double theta, double d) {
-        double x = 0, y = 0;
+        return simulate(v0, theta, d, false);
+    }
+
+    private static double simulate(double v0, double theta, double d, boolean returnTime) {
+        double x = 0, y = 0, time = 0;
         double vx = v0 * Math.cos(theta), vy = v0 * Math.sin(theta);
-        while (x < d) {
+        while (x < d && time < 3.0) {
             double speed = Math.sqrt(vx * vx + vy * vy);
             double ax = -lift * v0 * vy - drag * speed * vx;
             double ay = -GRAVITY + lift * v0 * vx - drag * speed * vy;
+            if (returnTime && x + vx * DT >= d) return time + (d - x) / vx;
             x += vx * DT;
+            time += DT;
             y += vy * DT;
             vx += ax * DT;
             vy += ay * DT;
             if (vx <= 0 || y < -launchHeight) return Double.NEGATIVE_INFINITY;
         }
-        return y;
+        return returnTime || x < d ? Double.NEGATIVE_INFINITY : y;
     }
 }

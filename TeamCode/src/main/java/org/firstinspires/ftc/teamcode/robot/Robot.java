@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.robot;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -12,6 +13,7 @@ import com.skeletonarmy.marrow.zones.PolygonZone;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
+import org.firstinspires.ftc.teamcode.robot.calculations.ShootOnMoveCalculator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
@@ -44,11 +46,14 @@ public class Robot {
 
     public static Goal goal = Goal.RIGHT;
     public static Pose pose = new Pose(0, 0, 0);
+    public static Pose effectivePose = pose;
 
     public static Alliance alliance = Alliance.RED;
     public static PolygonZone robotZone = new PolygonZone(RobotConstants.robotWidth, RobotConstants.robotLength);
 
     public Follower follower;
+
+    private Velocity fieldVelocity = Velocity.zero();
 
     public List<LynxModule> hubs;
     public VoltageSensor voltageSensor;
@@ -107,12 +112,18 @@ public class Robot {
         if (follower == null || RobotStates.pedroState == PedroState.ENABLED) {
             updatePose();
             driveStopped = false;
-        } else if (!driveStopped) {
-            follower.drivetrain.stop();
-            driveStopped = true;
+        } else {
+            fieldVelocity = Velocity.zero();
+            if (!driveStopped) {
+                follower.drivetrain.stop();
+                driveStopped = true;
+            }
         }
         sendPose();
         updateGoal();
+        turret.preparePose();
+        effectivePose = ShootOnMoveCalculator.effectivePose(
+                Turret.pose, pose, fieldVelocity, getGoalPose(), intake.inNectarMode());
 
         CommandScheduler.getInstance().run();
         if (MyTelem.telemetry != null) MyTelem.update();
@@ -121,9 +132,11 @@ public class Robot {
     public void updatePose() {
         if (follower == null) {
             pose = new Pose(72, 72, 0);
+            fieldVelocity = Velocity.zero();
         } else {
             follower.update();
             pose = follower.pose();
+            fieldVelocity = follower.velocity();
         }
 
         robotZone.setPosition(pose.x(), pose.y());

@@ -33,6 +33,7 @@ import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 
+
 public class Turret implements Subsystem {
 
     public DcMotorEx turretMotor;
@@ -43,6 +44,7 @@ public class Turret implements Subsystem {
     private boolean wasClose = false;
 
     public static Pose pose = new Pose(0, 0, 0);
+    private boolean posePrepared;
     public static double turretOffset = 0;
     private static boolean homed = false;
     private TurretState lastCRState = null;
@@ -69,15 +71,29 @@ public class Turret implements Subsystem {
 //        turretEncoder2 = hardwareMap.get(AnalogInput.class, HardwareConstants.turretEncoder2);
     }
 
-    @Override
-    public void periodic() {
+    public void preparePose() {
+        updatePhysicalPose();
+        posePrepared = true;
+    }
+
+    private void updatePhysicalPose() {
         Pose robotPose = Robot.pose;
         double heading = robotPose.heading();
+        double rearOffset = TurretConstants.distFromCenter;
         pose = new Pose(
-                robotPose.x() - TurretConstants.distFromCenter * Math.cos(heading),
-                robotPose.y() - TurretConstants.distFromCenter * Math.sin(heading),
-                heading + getAngle()
-        );
+                robotPose.x() - rearOffset * Math.cos(heading),
+                robotPose.y() - rearOffset * Math.sin(heading),
+                heading + getAngle());
+    }
+
+    @Override
+    public void periodic() {
+        // Init and tuning op modes can call periodic directly.
+        if (!posePrepared) {
+            updatePhysicalPose();
+            Robot.effectivePose = pose;
+        }
+        posePrepared = false;
 
         crPID.setPID(kP, kI, kD);
         closePID.setPID(NewTurretStuffConstants.closeKP, NewTurretStuffConstants.closeKI, NewTurretStuffConstants.closeKD);
@@ -175,7 +191,8 @@ public class Turret implements Subsystem {
 
     private void calculateTurret() {
         Pose aim = Robot.getAimPose();
-        double targetFieldHeading = Math.atan2(aim.y() - pose.y(), aim.x() - pose.x());
+        Pose effectivePose = Robot.effectivePose;
+        double targetFieldHeading = Math.atan2(aim.y() - effectivePose.y(), aim.x() - effectivePose.x());
         targetAngleRad = MathUtils.normalizeRadians(targetFieldHeading - Robot.pose.heading(), false);
         aimUpdateCount++;
     }

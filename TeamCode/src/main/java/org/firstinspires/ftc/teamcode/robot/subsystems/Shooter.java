@@ -94,7 +94,7 @@ public class Shooter implements Subsystem {
             return;
         }
         //pollen 71, 71+17.8, nectar 65, 65+17.8
-        lastResult = ShooterCalculator.calculate(Turret.pose, Robot.getGoalPose(), nectarModeSupplier.getAsBoolean());
+        lastResult = ShooterCalculator.calculate(Robot.effectivePose, Robot.getGoalPose(), nectarModeSupplier.getAsBoolean());
         if (lastResult.valid) {
             setTargetRPM(lastResult.rpm);
             setHoodAngle(lastResult.hoodAngleRad);
@@ -102,9 +102,7 @@ public class Shooter implements Subsystem {
     }
 
     private void setHoodAngle(double angleRad) {
-        double min = Math.toRadians(ShooterConstants.hoodMinDeg);
-        double max = Math.toRadians(ShooterConstants.hoodMaxDeg);
-        Writes.position(hoodServo, Range.scale(angleRad, min, max, ShooterConstants.hoodMin, ShooterConstants.hoodMax));
+        Writes.position(hoodServo, ShooterCalculator.angleToHood(angleRad));
     }
 
     public void setTargetRPM(double targetRPM) {
