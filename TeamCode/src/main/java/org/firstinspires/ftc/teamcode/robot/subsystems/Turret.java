@@ -29,6 +29,7 @@ import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Subsystem;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.calculations.VelocityCalculator;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
@@ -91,7 +92,8 @@ public class Turret implements Subsystem {
         // Init and tuning op modes can call periodic directly.
         if (!posePrepared) {
             updatePhysicalPose();
-            Robot.effectivePose = pose;
+            Robot.effectivePose = new Pose(pose.x(), pose.y(), Robot.pose.heading());
+            VelocityCalculator.turretRate = 0;
         }
         posePrepared = false;
 
@@ -193,7 +195,7 @@ public class Turret implements Subsystem {
         Pose aim = Robot.getAimPose();
         Pose effectivePose = Robot.effectivePose;
         double targetFieldHeading = Math.atan2(aim.y() - effectivePose.y(), aim.x() - effectivePose.x());
-        targetAngleRad = MathUtils.normalizeRadians(targetFieldHeading - Robot.pose.heading(), false);
+        targetAngleRad = MathUtils.normalizeRadians(targetFieldHeading - effectivePose.heading(), false);
         aimUpdateCount++;
     }
 
@@ -208,7 +210,7 @@ public class Turret implements Subsystem {
         if (close != wasClose) (close ? closePID : crPID).reset();
         wasClose = close;
         double kF = Math.abs(error) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(error) : 0;
-        setPower((close ? closePID : crPID).calculate(0, error) + kF);
+        setPower((close ? closePID : crPID).calculate(0, error) + kF + VelocityCalculator.turretFeedforward(kF));
 //            return;
 //        }
 //

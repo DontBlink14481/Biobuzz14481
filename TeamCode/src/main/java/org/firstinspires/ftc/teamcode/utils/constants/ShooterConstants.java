@@ -23,6 +23,7 @@ public class ShooterConstants {
     public static double hoodScalar = 0.72;
     public static double distanceOffset = -1.25;
     public static double pollenAimDepth = 4;
+    public static double nectarRpmOffset = 0; // raise if single nectar shots land short
     public static boolean useCalculator = true;
     public static double fixedRPM = 3190, fixedHood = 0.60;
 

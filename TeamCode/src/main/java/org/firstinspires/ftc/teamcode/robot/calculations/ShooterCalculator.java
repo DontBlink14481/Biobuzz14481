@@ -47,7 +47,7 @@ public class ShooterCalculator {
 
         if (nectar) {
             double hood = lookup(NECTAR_DISTANCE, NECTAR_HOOD, d);
-            double rpm = lookup(NECTAR_DISTANCE, NECTAR_RPM, d);
+            double rpm = lookup(NECTAR_DISTANCE, NECTAR_RPM, d) + ShooterConstants.nectarRpmOffset;
             return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
         }
 

@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.calculations.VelocityCalculator;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
@@ -48,7 +49,7 @@ public class ShootCommand extends SequentialCommandGroup {
                 new BlockerCommand(robot, Blocker.BlockerState.UNBLOCKED),
                 new IntakeCommand(robot, Intake.IntakeState.IN),
                 new ParallelRaceGroup(
-                        new WaitUntilCommand(() -> (fedMs += RobotStates.intakeState == Intake.IntakeState.IN ? Robot.loopMs : 0)
+                        new WaitUntilCommand(() -> (fedMs += RobotStates.intakeState == Intake.IntakeState.IN && VelocityCalculator.feedAllowed() ? Robot.loopMs : 0)
                                 >= count * IntakeConstants.feedPerPiece),
                         switches
                 )

@@ -13,7 +13,7 @@ import com.skeletonarmy.marrow.zones.PolygonZone;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
-import org.firstinspires.ftc.teamcode.robot.calculations.ShootOnMoveCalculator;
+import org.firstinspires.ftc.teamcode.robot.calculations.VelocityCalculator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
@@ -122,8 +122,7 @@ public class Robot {
         sendPose();
         updateGoal();
         turret.preparePose();
-        effectivePose = ShootOnMoveCalculator.effectivePose(
-                Turret.pose, pose, fieldVelocity, getGoalPose(), intake.inNectarMode());
+        effectivePose = VelocityCalculator.update(this, fieldVelocity);
 
         CommandScheduler.getInstance().run();
         if (MyTelem.telemetry != null) MyTelem.update();

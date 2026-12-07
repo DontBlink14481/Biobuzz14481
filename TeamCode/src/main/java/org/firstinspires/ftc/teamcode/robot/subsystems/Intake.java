@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Subsystem;
 
+import org.firstinspires.ftc.teamcode.robot.calculations.VelocityCalculator;
 import org.firstinspires.ftc.teamcode.utils.constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
@@ -63,7 +64,7 @@ public class Intake implements Subsystem {
         switch (state) {
             case IN:
                 Writes.power(intakeMotor, IntakeConstants.inPower);
-                Writes.power(transferMotor, IntakeConstants.transferInPower);
+                Writes.power(transferMotor, VelocityCalculator.feedAllowed() ? IntakeConstants.transferInPower : 0);
                 break;
             case OUT:
                 Writes.power(intakeMotor, IntakeConstants.outPower);
