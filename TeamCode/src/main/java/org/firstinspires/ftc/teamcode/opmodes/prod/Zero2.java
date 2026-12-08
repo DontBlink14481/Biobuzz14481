@@ -34,7 +34,6 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
-import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
@@ -44,7 +43,9 @@ public class Zero2 extends LinearOpMode {
     public static double parkTime = 5;
     private boolean manualHood = false;
     public static double driveExpo = 2, turnExpo = 3;
-    public static double deadzone = 0;
+    public static boolean curvedDrive = false;
+    public static double turnScale = 3;
+    public static double deadzone = 0.05;
     public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
     public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
 
@@ -63,6 +64,7 @@ public class Zero2 extends LinearOpMode {
         ElapsedTime brakeTimer = new ElapsedTime();
         Pose startPose = Robot.pose;
         Robot robot = new Robot(hardwareMap, true);
+        boolean holding = false, justReleased = false;
 
         DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
         DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
@@ -80,9 +82,7 @@ public class Zero2 extends LinearOpMode {
         GamepadEx operator=new GamepadEx(gamepad2);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
-
-        if (NewTurretStuffConstants.noLimit) robot.turret.zeroForward();
-        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CENTER : Turret.TurretState.HOMING;
+        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
 
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
@@ -93,11 +93,7 @@ public class Zero2 extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
-//        new Trigger(() -> isStarted() && robot.turret.isHomed() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
-//                .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
-//                .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
-
-        operator.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+        new Trigger(() -> isStarted() && robot.turret.isHomed() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
                 .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
                 .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
 
@@ -122,8 +118,8 @@ public class Zero2 extends LinearOpMode {
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                 .whenPressed(() -> Turret.turretOffset++);
 
-        new Trigger(() -> !NewTurretStuffConstants.noLimit && gamepad2.dpad_down)
-                .whenActive(
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+                .whenPressed(
                         new SequentialCommandGroup(
                                 new TurretCommand(robot, Turret.TurretState.HOMING),
                                 new WaitUntilCommand(robot.turret::limitPressed),
@@ -149,17 +145,27 @@ public class Zero2 extends LinearOpMode {
         MyTelem.intervalMs = 100;
         timer.start();
         while(opModeIsActive()) {
-            double y = curve(deadzone(-gamepad1.left_stick_y), driveExpo), x = curve(deadzone(gamepad1.left_stick_x) * 1.1, driveExpo), rx = curve(deadzone(gamepad1.right_stick_x), turnExpo);
+            boolean hold = gamepad1.circle;
+            if (hold && !holding) robot.follower.hold(robot.follower.pose());
+            if (!hold && holding) robot.follower.stop();
+            if (justReleased) Writes.clear();
+            justReleased = !hold && holding;
+            holding = hold;
 
-            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+            if (!holding) {
+                double y = deadzone(-gamepad1.left_stick_y), x = deadzone(gamepad1.left_stick_x) * 1.1, rx = deadzone(gamepad1.right_stick_x);
 
-            Writes.power(lf, (y + x + rx) / denominator);
-            Writes.power(lb, (y - x + rx) / denominator);
-            Writes.power(rf, (y - x - rx) / denominator);
-            Writes.power(rb, (y + x - rx) / denominator);
+                double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+
+                Writes.power(lf, (y + x + rx) / denominator);
+                Writes.power(lb, (y - x + rx) / denominator);
+                Writes.power(rf, (y - x - rx) / denominator);
+                Writes.power(rb, (y + x - rx) / denominator);
+            }
 
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
+            MyTelem.addData("holding", holding);
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
