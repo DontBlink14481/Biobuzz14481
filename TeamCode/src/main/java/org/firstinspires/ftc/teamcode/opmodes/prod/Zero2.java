@@ -64,6 +64,7 @@ public class Zero2 extends LinearOpMode {
         ElapsedTime brakeTimer = new ElapsedTime();
         Pose startPose = Robot.pose;
         Robot robot = new Robot(hardwareMap, true);
+        boolean holding = false, justReleased = false;
 
         DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
         DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
@@ -144,17 +145,27 @@ public class Zero2 extends LinearOpMode {
         MyTelem.intervalMs = 100;
         timer.start();
         while(opModeIsActive()) {
-            double y = deadzone(-gamepad1.left_stick_y), x = deadzone(gamepad1.left_stick_x) * 1.1, rx = deadzone(gamepad1.right_stick_x);
+            boolean hold = gamepad1.circle;
+            if (hold && !holding) robot.follower.hold(robot.follower.pose());
+            if (!hold && holding) robot.follower.stop();
+            if (justReleased) Writes.clear();
+            justReleased = !hold && holding;
+            holding = hold;
 
-            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+            if (!holding) {
+                double y = deadzone(-gamepad1.left_stick_y), x = deadzone(gamepad1.left_stick_x) * 1.1, rx = deadzone(gamepad1.right_stick_x);
 
-            Writes.power(lf, (y + x + rx) / denominator);
-            Writes.power(lb, (y - x + rx) / denominator);
-            Writes.power(rf, (y - x - rx) / denominator);
-            Writes.power(rb, (y + x - rx) / denominator);
+                double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+
+                Writes.power(lf, (y + x + rx) / denominator);
+                Writes.power(lb, (y - x + rx) / denominator);
+                Writes.power(rf, (y - x - rx) / denominator);
+                Writes.power(rb, (y + x - rx) / denominator);
+            }
 
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
+            MyTelem.addData("holding", holding);
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
