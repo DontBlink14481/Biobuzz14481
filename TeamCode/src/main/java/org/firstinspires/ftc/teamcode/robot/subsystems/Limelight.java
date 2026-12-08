@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.command.Subsystem;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.Robot.Goal;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.LimelightConstants;
 
@@ -36,10 +37,12 @@ public class Limelight implements Subsystem {
 
         if (result == null || !result.isValid()) return;
 
+        double seenAtMs = timer.milliseconds() - result.getStaleness();
+
         double anglerad = Math.toRadians(LimelightConstants.angle);
 
         for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-            CellState tagCell = getCell(tag.getFiducialId());
+            Goal tagCell = getCell(tag.getFiducialId());
             if (tagCell == null) continue;
             int cell = tagCell.ordinal();
 
@@ -48,48 +51,44 @@ public class Limelight implements Subsystem {
             height[cell] = LimelightConstants.camHeightIn + p.z * Math.sin(anglerad) - p.y * Math.cos(anglerad);
             //robot pos won't affect this cuz our z is stationary
 
-            lastSeenMs[cell] = timer.milliseconds();
+            lastSeenMs[cell] = seenAtMs;
         }
     }
 
-    private CellState getCell(int id) {
+    private Goal getCell(int id) {
         if (Robot.alliance == Robot.Alliance.RED) {
             if (id >= 30 && id <= 33) {
-                return CellState.LEFT;
+                return Goal.LEFT;
             }
             if (id >= 34 && id <= 37) {
-                return CellState.RIGHT;
+                return Goal.RIGHT;
             }
         }
 
         if (Robot.alliance == Robot.Alliance.BLUE) {
             if (id >= 38 && id <= 41) {
-                return CellState.LEFT;
+                return Goal.LEFT;
             }
             if (id >= 42 && id <= 45) {
-                return CellState.RIGHT;
+                return Goal.RIGHT;
             }
         }
         return null;
     }
 
-    public boolean sees(CellState cell) {
+    public boolean sees(Goal cell) {
         return timer.milliseconds() - lastSeenMs[cell.ordinal()] < LimelightConstants.staleMs;
     }
 
-    public boolean isUp(CellState cell) {
+    public boolean isUp(Goal cell) {
         return sees(cell) && height[cell.ordinal()] > LimelightConstants.upHeightIn;
     }
 
-    public double getHeight(CellState cell) {
+    public double getHeight(Goal cell) {
         return height[cell.ordinal()];
     }
 
     public void stop() {
         if (limelight != null) limelight.stop();
-    }
-
-    public enum CellState {
-        LEFT, RIGHT
     }
 }

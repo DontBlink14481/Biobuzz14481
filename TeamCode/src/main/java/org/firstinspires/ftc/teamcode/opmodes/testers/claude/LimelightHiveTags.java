@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.teamcode.robot.subsystems.Limelight;
+import org.firstinspires.ftc.teamcode.robot.Robot.Goal;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 
 @TeleOp(name = "Limelight Hive Tags")
@@ -16,7 +16,7 @@ public class LimelightHiveTags extends LinearOpMode {
 
         while (opModeIsActive()) {
             robot.limelight.periodic();
-            for (Limelight.CellState cell : Limelight.CellState.values()) {
+            for (Goal cell : Goal.values()) {
                 if (!robot.limelight.sees(cell))
                     continue;
 
