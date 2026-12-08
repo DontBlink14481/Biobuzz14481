@@ -10,14 +10,15 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.Robot.Goal;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
@@ -45,9 +46,7 @@ public class SidThreeTip extends OpMode {
 
     Command auto;
     public static int shotCount = 4;
-
-    public static double flowerBrakeAgression = 1.0;
-    public static double flowerBrakePower = 0.2;
+    boolean secondTipped;
 
     public static long parkThresholdMs = 2000;
 
@@ -56,6 +55,7 @@ public class SidThreeTip extends OpMode {
         MyTelem.init(telemetry);
 
         auto = null;
+        secondTipped = false;
         timer = new TimerEx(30);
         robot = new Robot(hardwareMap);
         robot.follower.setPose(start.pose());
@@ -118,6 +118,7 @@ public class SidThreeTip extends OpMode {
         public static Path path2() {
             return Paths.curve(point1.pose(), point2Control1.pose(), point2Control2.pose(), point2.pose())
                     .heading(Interpolator.piecewise()
+                            .until(0.05, Interpolator.constant(point1.pose()))
                             .until(0.25, Interpolator.linear(point1.pose(), point2.pose()))
                             .until(1, Interpolator.tangent))
                     .with(longPathBraking());
@@ -132,35 +133,56 @@ public class SidThreeTip extends OpMode {
                     point4Control2.pose(), point4.pose())
                     .heading(Interpolator.piecewise()
                             .until(0.25, Interpolator.constant(point3.pose()))
-                            .until(0.75, Interpolator.linear(point3.pose(), point4.pose()))
+                            .until(0.75, Interpolator.linear(point3.pose(), point4.pose(point4.headingDeg + 360)))
                             .until(1, Interpolator.constant(point4.pose())));
         }
 
         public static Path path5() {
-            return Paths.curve(point4.pose(), point5Control1.pose(),
-                    point5Control2.pose(), point5.pose())
+            return Paths.line(point4.pose(), point5.pose())
                     .constant(point5.pose())
                     .with(longPathBraking());
         }
 
         public static Path path6() {
-            return Paths.curve(point5.pose(), point6Control1.pose(), point6.pose()).tangent();
+            return Paths.line(point5.pose(), point6.pose())
+                    .constant(point6.pose())
+                    .with(longPathBraking());
         }
 
         public static Path path7() {
-            return Paths.line(point6.pose(), point7.pose())
-                    .linear(point6.pose(), point7.pose());
+            return Paths.curve(point6.pose(), point7Control1.pose(), point7.pose()).tangent();
+        }
+
+        public static Path alternatePath6And7() {
+            return Paths.path(
+                    Paths.line(point5.pose(), alternatePoint6.pose()).constant(alternatePoint6.pose()),
+                    Paths.curve(alternatePoint6.pose(), alternatePoint7Control.pose(),
+                            point7Control1.pose(), point7.pose()).tangent()
+            ).with(longPathBraking());
         }
 
         public static Path path8() {
-            return Paths.line(point7.pose(), point8.pose())
+            return Paths.line(point7.pose(), returnShot.pose())
+                    .linear(point7.pose(), returnShot.pose());
+        }
+
+        public static Path path9() {
+            return Paths.line(returnShot.pose(), point8.pose())
                     .constant(point8.pose())
                     .with(longPathBraking());
         }
 
-        public static Path path9() {
-            return Paths.line(point8.pose(), point9.pose()).tangent();
+        public static Path path10() {
+            return Paths.line(point8.pose(), point10.pose()).tangent();
         }
+    }
+
+    boolean checkSecondTip() {
+        boolean visible = robot.limelight.sees(Goal.LEFT);
+        secondTipped = visible && !robot.limelight.isUp(Goal.LEFT);
+        MyTelem.addData("Left hive cell visible", visible);
+        MyTelem.addData("Second tipped", secondTipped);
+        return secondTipped;
     }
 
     Command buildAuto() {
@@ -183,20 +205,30 @@ public class SidThreeTip extends OpMode {
                         ),
                         new FollowCommand(robot, Sid.path5(), longPathTimeoutMs)
                 ),
-//                new WaitUntilCommand(robot.turret::atAngle).withTimeout(1000),
-                new ShootCommand(robot, shotCount + 1),
-                new FollowCommand(robot, Sid.path6(), pathTimeoutMs).withFlowerOn(),
+                new ConditionalCommand(
+                        new SequentialCommandGroup(
+                                new FollowCommand(robot, Sid.path6(), longPathTimeoutMs),
+                                new ShootCommand(robot, shotCount + 1),
+                                new FollowCommand(robot, Sid.path7(), pathTimeoutMs).withFlowerOn()
+                        ),
+                        new SequentialCommandGroup(
+                                new ShootCommand(robot, shotCount + 1),
+                                new FollowCommand(robot, Sid.alternatePath6And7(), longPathTimeoutMs + pathTimeoutMs)
+                                        .withFlowerOn()
+                        ),
+                        this::checkSecondTip
+                ),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
-                new FollowCommand(robot, Sid.path7(), pathTimeoutMs),
+                new FollowCommand(robot, Sid.path8(), pathTimeoutMs),
                 new ShootCommand(robot, shotCount),
-                new FollowCommand(robot, Sid.path8(), longPathTimeoutMs)
+                new FollowCommand(robot, Sid.path9(), longPathTimeoutMs)
                         .withFlowerOff(),
-                new FollowCommand(robot, Sid.path9(), pathTimeoutMs)
+                new FollowCommand(robot, Sid.path10(), pathTimeoutMs)
         ).withTimeout(30000 - parkThresholdMs)
         .andThen(
                 new SequentialCommandGroup(
                         new FollowCommand(robot, Paths.line(Robot.pose, point8.pose()).linear(Robot.pose, point8.pose()), parkThresholdMs),
-                        new FollowCommand(robot, Sid.path9(), parkThresholdMs)
+                        new FollowCommand(robot, Sid.path10(), parkThresholdMs)
                 )
         );
     }
