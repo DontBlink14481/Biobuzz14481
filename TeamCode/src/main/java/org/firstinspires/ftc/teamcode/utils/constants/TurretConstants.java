@@ -19,5 +19,5 @@ public class TurretConstants {
 
     public static double ticksI = 0;
 
-    public static double distFromCenter = 2.0; // Inches behind drivetrain center.
+    public static double distFromCenter = 1.542952; // Inches behind drivetrain center.
 }

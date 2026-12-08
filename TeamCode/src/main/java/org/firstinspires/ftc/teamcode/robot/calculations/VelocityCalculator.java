@@ -16,7 +16,6 @@ public class VelocityCalculator {
     public static boolean enabled = true, gate = true;              // gate: only feed when aimed and up to speed
     public static double latencySec = 0.04, farShotTime = 1.0;      // farShotTime: flight time of the 100+ in shot
     public static double pollenTimeScale = 1, nectarTimeScale = 1;  // filmed flight time / predicted
-    public static double kV = 0, kS = 0;                            // turret feedforward, from the tuner
     public static double aimToleranceDeg = 3, gateTimeoutMs = 750;
     public static double turretRate, flightTime;
     public static boolean fireReady = true;
@@ -53,12 +52,6 @@ public class VelocityCalculator {
 
     public static boolean feedAllowed() {
         return RobotStates.blockerState != Blocker.BlockerState.UNBLOCKED || fireReady;
-    }
-
-    /** Power to add to the turret PID while it tracks (paper eq. 24). kS only when kF isn't already pushing. */
-    public static double turretFeedforward(double kF) {
-        if (!tracking()) return 0;
-        return kV * turretRate + (kF == 0 && Math.abs(turretRate) > 0.05 ? kS * Math.signum(turretRate) : 0);
     }
 
     // turret pivot (distFromCenter behind center) moved by its own velocity times the flight time

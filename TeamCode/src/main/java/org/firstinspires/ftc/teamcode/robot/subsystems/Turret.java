@@ -32,6 +32,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.calculations.VelocityCalculator;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
+import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 
 
@@ -41,8 +42,6 @@ public class Turret implements Subsystem {
     public DcMotorEx quadEncoder;
     public DigitalChannel limitSwitch;
     private PIDController crPID = new PIDController(kP, kI, kD);
-    private PIDController closePID = new PIDController(NewTurretStuffConstants.closeKP, NewTurretStuffConstants.closeKI, NewTurretStuffConstants.closeKD);
-    private boolean wasClose = false;
 
     public static Pose pose = new Pose(0, 0, 0);
     private boolean posePrepared;
@@ -89,7 +88,6 @@ public class Turret implements Subsystem {
 
     @Override
     public void periodic() {
-        // Init and tuning op modes can call periodic directly.
         if (!posePrepared) {
             updatePhysicalPose();
             Robot.effectivePose = new Pose(pose.x(), pose.y(), Robot.pose.heading());
@@ -98,7 +96,6 @@ public class Turret implements Subsystem {
         posePrepared = false;
 
         crPID.setPID(kP, kI, kD);
-        closePID.setPID(NewTurretStuffConstants.closeKP, NewTurretStuffConstants.closeKI, NewTurretStuffConstants.closeKD);
         setCRState(RobotStates.turretState);
     }
 
@@ -145,7 +142,7 @@ public class Turret implements Subsystem {
         switch (state) {
             case CONTINUOUS:
             case SET:
-                setAngle(targetAngleRad + Math.toRadians(turretOffset * degreesPerTurretTooth));
+                setAngle(targetAngleRad + Math.toRadians(turretOffset * degreesPerTurretTooth), VelocityCalculator.turretRate);
                 break;
             case TUNING:
                 setAngle(Math.toRadians(targetAngleTesting));
@@ -187,6 +184,11 @@ public class Turret implements Subsystem {
         homed = true;
     }
 
+    /** Measured turret speed in rad/s. */
+    public double getSpeed() {
+        return quadEncoder == null ? 0 : Math.toRadians(NewTurretStuffConstants.encoderSign * quadEncoder.getVelocity() * ticksToDeg);
+    }
+
     public int getTicks() {
         return quadEncoder == null ? 0 : quadEncoder.getCurrentPosition();
     }
@@ -200,17 +202,25 @@ public class Turret implements Subsystem {
     }
 
     private void setAngle(double radians) {
+        setAngle(radians, 0);
+    }
+
+    // rate = how fast the target is moving (rad/s), from VelocityCalculator while tracking the goal
+    private void setAngle(double radians, double rate) {
 //        if (RobotStates.CRTurret) {
         if (!homed) {
             setPower(0);
             return;
         }
         double error = MathUtils.normalizeRadians(radians - getAngle(), false);
-        boolean close = Math.abs(error) < Math.toRadians(NewTurretStuffConstants.closeRangeDeg);
-        if (close != wasClose) (close ? closePID : crPID).reset();
-        wasClose = close;
-        double kF = Math.abs(error) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(error) : 0;
-        setPower((close ? closePID : crPID).calculate(0, error) + kF + VelocityCalculator.turretFeedforward(kF));
+        // Friction: the turret sticks harder than it slides, so the big kF only goes on while it's stopped (to
+        // break it free) and the smaller kS keeps it going once it's moving, so it doesn't overshoot. Within 1 deg
+        // it only pushes along with a moving target (SOTM feedforward, once kV is tuned).
+        double dir = Math.abs(error) > Math.toRadians(1) ? Math.signum(error)
+                : NewTurretStuffConstants.kV > 0 && Math.abs(rate) > 0.05 ? Math.signum(rate) : 0;
+        boolean moving = Math.abs(getSpeed()) > Math.toRadians(NewTurretStuffConstants.movingDegPerSec);
+        double friction = dir * (moving ? NewTurretStuffConstants.kS : NewTurretStuffConstants.kF);
+        setPower(crPID.calculate(0, error) + NewTurretStuffConstants.kV * rate + friction);
 //            return;
 //        }
 //
@@ -223,6 +233,7 @@ public class Turret implements Subsystem {
 
     public void setPower(double power) {
         if (turretMotor == null) return;
+        power *= RobotConstants.nominalVoltage / Math.max(RobotConstants.voltage, 9);
         power = Range.clip(power, -NewTurretStuffConstants.crMaxPower, NewTurretStuffConstants.crMaxPower);
         Writes.power(turretMotor, power);
     }

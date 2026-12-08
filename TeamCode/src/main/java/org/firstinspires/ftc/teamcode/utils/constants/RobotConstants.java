@@ -21,8 +21,8 @@ public class RobotConstants {
     public static Pose rightGoal = new Pose(58, 55);
     public static Pose leftGoal = new Pose(58, 86.5);
 
-    public static DashPose rightOpening = new DashPose(58, 50);
-    public static DashPose leftOpening = new DashPose(58, 94);
+    public static DashPose rightOpening = new DashPose(59, 54);
+    public static DashPose leftOpening = new DashPose(59, 141.5-54);
 
     public static double goalWidth = 20; // inches
 }

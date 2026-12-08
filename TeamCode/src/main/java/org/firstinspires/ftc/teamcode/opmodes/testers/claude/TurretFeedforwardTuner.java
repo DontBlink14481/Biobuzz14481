@@ -24,7 +24,7 @@ public class TurretFeedforwardTuner extends LinearOpMode {
         double high = (speed(robot, highPower) + speed(robot, -highPower)) / 2;
         double kV = (highPower - lowPower) / (high - low), kS = lowPower - kV * low;
         while (opModeIsActive()) {
-            MyTelem.addLine("put these in VelocityCalculator");
+            MyTelem.addLine("put these in NewTurretStuffConstants");
             MyTelem.addData("kV", kV);
             MyTelem.addData("kS", kS);
             MyTelem.addData("speed at low / high power (rad/s)", low + " / " + high);
