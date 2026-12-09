@@ -216,7 +216,7 @@ public class Turret implements Subsystem {
         // Friction: the turret sticks harder than it slides, so the big kF only goes on while it's stopped (to
         // break it free) and the smaller kS keeps it going once it's moving, so it doesn't overshoot. Within 1 deg
         // it only pushes along with a moving target (SOTM feedforward, once kV is tuned).
-        double dir = Math.abs(error) > Math.toRadians(1) ? Math.signum(error)
+        double dir = Math.abs(error) > Math.toRadians(3) ? Math.signum(error)
                 : NewTurretStuffConstants.kV > 0 && Math.abs(rate) > 0.05 ? Math.signum(rate) : 0;
         boolean moving = Math.abs(getSpeed()) > Math.toRadians(NewTurretStuffConstants.movingDegPerSec);
         double friction = dir * (moving ? NewTurretStuffConstants.kS : NewTurretStuffConstants.kF);
