@@ -23,7 +23,7 @@ public class Limelight implements Subsystem {
 
     public Limelight(HardwareMap hardwareMap) {
         limelight = hardwareMap.tryGet(Limelight3A.class, HardwareConstants.limelight);
-        if(limelight==null)return;
+        if (limelight == null) return;
         limelight.pipelineSwitch(LimelightConstants.pipeline);
         limelight.start();
     }
@@ -53,6 +53,10 @@ public class Limelight implements Subsystem {
 
             lastSeenMs[cell] = seenAtMs;
         }
+    }
+
+    public boolean exists() {
+        return limelight != null;
     }
 
     private Goal getCell(int id) {

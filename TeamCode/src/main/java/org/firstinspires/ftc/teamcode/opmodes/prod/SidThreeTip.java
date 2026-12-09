@@ -178,6 +178,8 @@ public class SidThreeTip extends OpMode {
     }
 
     boolean checkSecondTip() {
+        if (!robot.limelight.exists()) return true;
+
         boolean visible = robot.limelight.sees(Goal.LEFT);
         secondTipped = visible && !robot.limelight.isUp(Goal.LEFT);
         MyTelem.addData("Left hive cell visible", visible);
