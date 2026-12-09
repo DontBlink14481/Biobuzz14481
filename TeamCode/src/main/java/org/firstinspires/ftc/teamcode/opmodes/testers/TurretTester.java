@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.testers;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -13,6 +12,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 
 @Config
 @TeleOp(name = "TurretTester")
@@ -26,7 +26,7 @@ public class TurretTester extends LinearOpMode {
         Robot robot = new Robot(hardwareMap);
         RobotStates.turretState = Turret.TurretState.OFF;
         robot.turret.periodic();
-        robot.follower.setPose(new Pose(70.75, 70.75, 0));
+        robot.follower.setPose(RobotConstants.centerPose.pose());
         new ShooterCommand(robot, Shooter.ShooterState.OFF).schedule();
 
         waitForStart();

@@ -41,10 +41,6 @@ public class ShootCommand extends SequentialCommandGroup {
 
         addCommands(
                 new BlockerCommand(robot, Blocker.BlockerState.BLOCKED),
-                new InstantCommand(() -> IntakeConstants.inPower = 1),
-                new InstantCommand(() -> IntakeConstants.transferInPower = 1),
-                new InstantCommand(() -> robot.intake.intakeOverCurrent = false),
-                new InstantCommand(() -> robot.intake.intakeOverCurrent = false),
                 new ParallelRaceGroup(
                     new WaitUntilCommand(this::ready),
                     new WaitCommand((Math.round(ShooterConstants.spinUpTimeout)))

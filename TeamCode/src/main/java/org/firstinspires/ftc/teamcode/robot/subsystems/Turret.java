@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.degreesPerTurretTooth;
-import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.kD;
-import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.kI;
-import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.kP;
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.targetAngleTesting;
 import static org.firstinspires.ftc.teamcode.utils.constants.TurretConstants.ticksI;
 import static org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants.ticksToDeg;
@@ -19,7 +16,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
-import com.seattlesolvers.solverslib.controller.PIDController;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.MathUtils;
 
@@ -30,6 +26,7 @@ import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.Subsystem;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.calculations.TurretController;
 import org.firstinspires.ftc.teamcode.robot.calculations.VelocityCalculator;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
@@ -42,7 +39,12 @@ public class Turret implements Subsystem {
     public DcMotorEx turretMotor;
     public DcMotorEx quadEncoder;
     public DigitalChannel limitSwitch;
-    private PIDController crPID = new PIDController(kP, kI, kD);
+    private final TurretController aim = new TurretController();
+    private DcMotorEx.ZeroPowerBehavior zeroPower = null;
+    private long lastSpeedNanos = 0;
+    private int lastSpeedTicks = 0;
+    private double measuredSpeed = 0, loopSec = 0.02;
+    private final ElapsedTime tuneTimer = new ElapsedTime();
 
     public static Pose pose = new Pose(0, 0, 0);
     private boolean posePrepared;
@@ -61,14 +63,13 @@ public class Turret implements Subsystem {
             turretMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.turret1);
             turretMotor.setDirection(DcMotorEx.Direction.REVERSE);
             turretMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
-            turretMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+            setZeroPower(DcMotorEx.ZeroPowerBehavior.FLOAT);
 
             quadEncoder = hardwareMap.get(DcMotorEx.class, HardwareConstants.quadEncoder);
             limitSwitch = hardwareMap.get(DigitalChannel.class, HardwareConstants.limitSwitch);
             limitSwitch.setMode(DigitalChannel.Mode.INPUT);
         }
 
-        crPID.setPID(kP, kI, kD);
 //        turretEncoder2 = hardwareMap.get(AnalogInput.class, HardwareConstants.turretEncoder2);
     }
 
@@ -96,9 +97,26 @@ public class Turret implements Subsystem {
         }
         posePrepared = false;
 
-        crPID.setPID(kP, kI, kD);
+        measureSpeed();
         MyTelem.addData("turret motor amps", turretMotor.getCurrent(CurrentUnit.AMPS));
         setCRState(RobotStates.turretState);
+        MyTelem.addData("turret holding", aim.isHolding());
+        MyTelem.addData("turret error deg", Math.toDegrees(aim.lastError));
+        MyTelem.addData("turret speed deg/s", Math.toDegrees(measuredSpeed));
+        MyTelem.addData("turret planned speed deg/s", Math.toDegrees(aim.lastPlannedSpeed));
+        MyTelem.addData("turret target speed deg/s", Math.toDegrees(aim.lastTargetRate));
+        MyTelem.addData("turret power cmd", aim.lastPower);
+    }
+
+    private void measureSpeed() {
+        long now = System.nanoTime();
+        int ticks = getTicks();
+        if (lastSpeedNanos != 0) {
+            loopSec = Math.max((now - lastSpeedNanos) / 1e9, 1e-3);
+            measuredSpeed = Math.toRadians(NewTurretStuffConstants.encoderSign * (ticks - lastSpeedTicks) * ticksToDeg) / loopSec;
+        }
+        lastSpeedNanos = now;
+        lastSpeedTicks = ticks;
     }
 
 //    public void setState(TurretState state) {
@@ -146,9 +164,14 @@ public class Turret implements Subsystem {
             case SET:
                 setAngle(targetAngleRad + Math.toRadians(turretOffset * degreesPerTurretTooth), VelocityCalculator.turretRate);
                 break;
-            case TUNING:
-                setAngle(Math.toRadians(targetAngleTesting));
+            case TUNING: {
+                if (lastCRState != TurretState.TUNING) tuneTimer.reset();
+                double sweep = Math.toRadians(TurretConstants.tuneSweepDeg);
+                double w = 2 * Math.PI / Math.max(TurretConstants.tuneSweepPeriodSec, 0.5);
+                double t = tuneTimer.seconds();
+                setAngle(Math.toRadians(targetAngleTesting) + sweep * Math.sin(w * t), sweep * w * Math.cos(w * t));
                 break;
+            }
             case CENTER:
                 setAngle(0);
                 break;
@@ -164,9 +187,13 @@ public class Turret implements Subsystem {
                     ticksI = getTicks();
                     homed = true;
                 }
+                aim.reset();
+                setZeroPower(DcMotorEx.ZeroPowerBehavior.FLOAT);
                 setPower(!homed && homingTimer.milliseconds() < NewTurretStuffConstants.homeTimeoutMs ? NewTurretStuffConstants.homePower : 0);
                 break;
             default:
+                aim.reset();
+                setZeroPower(DcMotorEx.ZeroPowerBehavior.FLOAT);
                 setPower(0);
                 break;
         }
@@ -186,9 +213,8 @@ public class Turret implements Subsystem {
         homed = true;
     }
 
-    /** Measured turret speed in rad/s. */
     public double getSpeed() {
-        return quadEncoder == null ? 0 : Math.toRadians(NewTurretStuffConstants.encoderSign * quadEncoder.getVelocity() * ticksToDeg);
+        return measuredSpeed;
     }
 
     public int getTicks() {
@@ -209,24 +235,21 @@ public class Turret implements Subsystem {
 
     // rate = how fast the target is moving (rad/s), from VelocityCalculator while tracking the goal
     private void setAngle(double radians, double rate) {
-//        if (RobotStates.CRTurret) {
         if (!homed) {
+            aim.reset();
+            setZeroPower(DcMotorEx.ZeroPowerBehavior.FLOAT);
             setPower(0);
             return;
         }
+        setZeroPower(DcMotorEx.ZeroPowerBehavior.BRAKE);
         double error = MathUtils.normalizeRadians(radians - getAngle(), false);
-        // Friction: the turret sticks harder than it slides, so the big kF only goes on while it's stopped (to
-        // break it free) and the smaller kS keeps it going once it's moving, so it doesn't overshoot. Within 1 deg
-        // it only pushes along with a moving target (SOTM feedforward, once kV is tuned).
-        double dir = Math.abs(error) > Math.toRadians(2) ? Math.signum(error)
-                : NewTurretStuffConstants.kV > 0 && Math.abs(rate) > 0.05 ? Math.signum(rate) : 0;
-        boolean moving = Math.abs(getSpeed()) > Math.toRadians(NewTurretStuffConstants.movingDegPerSec);
-        double friction = dir * (moving ? NewTurretStuffConstants.kS : NewTurretStuffConstants.kF);
-        setPower(crPID.calculate(0, error) + NewTurretStuffConstants.kV * rate + friction);
-//            return;
-//        }
-//
-//        setPosition(TurretConstants.forwardPos + Math.toDegrees(radians) * TurretConstants.posPerDeg);
+        setPower(aim.update(error, measuredSpeed, rate, loopSec));
+    }
+
+    private void setZeroPower(DcMotorEx.ZeroPowerBehavior behavior) {
+        if (turretMotor == null || behavior == zeroPower) return;
+        turretMotor.setZeroPowerBehavior(behavior);
+        zeroPower = behavior;
     }
 
     public boolean atAngle() {

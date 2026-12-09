@@ -130,7 +130,7 @@ public class Robot {
 
     public void updatePose() {
         if (follower == null) {
-            pose = new Pose(72, 72, 0);
+            pose = RobotConstants.centerPose.pose();
             fieldVelocity = Velocity.zero();
         } else {
             follower.update();

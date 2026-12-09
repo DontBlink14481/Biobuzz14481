@@ -35,7 +35,7 @@ import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
-//58,6.75,90
+import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 
 @Config
 @TeleOp
@@ -65,8 +65,8 @@ public class SrikarTele extends LinearOpMode {
         ElapsedTime brakeTimer = new ElapsedTime();
         Pose startPose = Robot.pose;
         Robot robot = new Robot(hardwareMap);
-        Robot.pose=(new Pose(59,6.75,Math.toRadians(90)));
-        robot.follower.setPose(new Pose(59,6.75,Math.toRadians(90)));
+        Robot.pose = RobotConstants.startPose.pose();
+        robot.follower.setPose(RobotConstants.startPose.pose());
         DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
         DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
         DcMotorEx rf = hardwareMap.get(DcMotorEx.class, HardwareConstants.rf);
@@ -139,7 +139,7 @@ public class SrikarTele extends LinearOpMode {
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(() -> robot.follower.setPose(new Pose(59,6.75,Math.toRadians(90))));
+                .whenPressed(() -> robot.follower.setPose(RobotConstants.startPose.pose()));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while(opModeInInit()) {

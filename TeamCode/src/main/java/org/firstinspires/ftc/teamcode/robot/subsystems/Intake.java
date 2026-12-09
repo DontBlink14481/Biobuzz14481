@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
+import org.firstinspires.ftc.teamcode.utils.StallDetector;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
@@ -17,8 +18,6 @@ import org.firstinspires.ftc.teamcode.utils.constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
-import java.util.concurrent.TimeUnit;
-
 public class Intake implements Subsystem {
 
     private final DcMotorEx intakeMotor, transferMotor;
@@ -33,10 +32,8 @@ public class Intake implements Subsystem {
     private final ElapsedTime beamTimer = new ElapsedTime();
     private final ElapsedTime modeTimer = new ElapsedTime();
 
-    public ElapsedTime intakeCurrentTimer = new ElapsedTime();
-    public ElapsedTime transferCurrentTimer = new ElapsedTime();
-    public boolean intakeOverCurrent = false;
-    public boolean transferOverCurrent = false;
+    private final StallDetector intakeStall, transferStall;
+    private IntakeState lastState = null;
 
     public Intake(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.intake);
@@ -44,15 +41,13 @@ public class Intake implements Subsystem {
         intakeMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
         intakeMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        intakeMotor.setCurrentAlert(IntakeConstants.transferCurrentLimit, CurrentUnit.AMPS);
-
-
         transferMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.transfer);
         transferMotor.setDirection(DcMotorEx.Direction.REVERSE);
         transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         transferMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        transferMotor.setCurrentAlert(IntakeConstants.transferCurrentLimit, CurrentUnit.AMPS);
+        intakeStall = new StallDetector(intakeMotor);
+        transferStall = new StallDetector(transferMotor);
 
         pinchServo = hardwareMap.get(Servo.class, HardwareConstants.pinch);
         leftBeamBreak = hardwareMap.get(DigitalChannel.class, HardwareConstants.beambreak1);
@@ -64,6 +59,8 @@ public class Intake implements Subsystem {
         updateNectarMode();
         setState(RobotStates.intakeState);
 
+        MyTelem.addData("intake stalled", intakeStall.isStalled());
+        MyTelem.addData("transfer stalled", transferStall.isStalled());
         MyTelem.addData("transfer Motor amps", transferMotor.getCurrent(CurrentUnit.AMPS));
         MyTelem.addData("intake Motor amps", intakeMotor.getCurrent(CurrentUnit.AMPS));
     }
@@ -76,54 +73,48 @@ public class Intake implements Subsystem {
             Writes.position(pinchServo, inNectarMode ? IntakeConstants.nectarPos : IntakeConstants.pollenPos);
         }
 
+        if (state != lastState) clearStall();
+        lastState = state;
+
+        double intakePower, transferPower;
         switch (state) {
             case IN:
-                Writes.power(intakeMotor, IntakeConstants.inPower);
-                Writes.power(transferMotor, VelocityCalculator.feedAllowed() ? IntakeConstants.transferInPower : 0);
+                intakePower = IntakeConstants.inPower;
+                transferPower = VelocityCalculator.feedAllowed() ? IntakeConstants.transferInPower : 0;
                 break;
             case OUT:
-                Writes.power(intakeMotor, IntakeConstants.outPower);
-                Writes.power(transferMotor, IntakeConstants.transferOutPower);
+                intakePower = IntakeConstants.outPower;
+                transferPower = IntakeConstants.transferOutPower;
                 break;
             case HOLD:
-                Writes.power(intakeMotor, IntakeConstants.inPower);
-                Writes.power(transferMotor, 0);
+                intakePower = IntakeConstants.inPower;
+                transferPower = 0;
                 break;
             case TRANSFER_ONLY:
-                Writes.power(intakeMotor, 0);
-                Writes.power(transferMotor, IntakeConstants.transferInPower * RobotConstants.nominalVoltage / RobotConstants.voltage);
+                intakePower = 0;
+                transferPower = IntakeConstants.transferInPower * RobotConstants.nominalVoltage / RobotConstants.voltage;
                 break;
-            case OFF:
-                Writes.power(intakeMotor, 0);
-                Writes.power(transferMotor, 0);
-                break;
-            case DISABLED:
-                Writes.power(intakeMotor, 0);
-                Writes.power(transferMotor, 0);
+            default:
+                intakePower = 0;
+                transferPower = 0;
                 break;
         }
+        boolean blocked = RobotStates.blockerState == Blocker.BlockerState.BLOCKED;
+        Writes.power(intakeMotor, intakeStall.update(intakePower, IntakeConstants.intakeCurrentLimit, IntakeConstants.stallMs, blocked));
+        Writes.power(transferMotor, transferStall.update(transferPower, IntakeConstants.transferCurrentLimit, IntakeConstants.stallMs, blocked));
+    }
 
-        if (RobotStates.blockerState == Blocker.BlockerState.BLOCKED
-                && intakeMotor.isOverCurrent()) {
-            intakeOverCurrent = true;
-            if(intakeCurrentTimer.time(TimeUnit.MILLISECONDS) > IntakeConstants.currentDelay){
-                IntakeConstants.inPower = 0;
-            }
-        }
+    public void clearStall() {
+        intakeStall.clear();
+        transferStall.clear();
+    }
 
-        if (RobotStates.blockerState == Blocker.BlockerState.BLOCKED
-                && transferMotor.isOverCurrent()) {
-            transferOverCurrent = true;
-            if(transferCurrentTimer.time(TimeUnit.MILLISECONDS) > IntakeConstants.currentDelay){
-                IntakeConstants.transferInPower = 0;
-            }
-        }
-        if(!intakeOverCurrent){
-            intakeCurrentTimer.reset();
-        }
-        if(!transferOverCurrent){
-            intakeCurrentTimer.reset();
-        }
+    public boolean isIntakeStalled() {
+        return intakeStall.isStalled();
+    }
+
+    public boolean isTransferStalled() {
+        return transferStall.isStalled();
     }
 
     private void updateNectarMode() {

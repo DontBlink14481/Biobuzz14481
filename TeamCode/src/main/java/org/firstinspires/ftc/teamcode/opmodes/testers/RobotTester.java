@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmodes.testers;
 
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandGroupBase;
@@ -16,6 +15,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 
 @TeleOp(name="my coolest idea", group="optesters")
 public class RobotTester extends OpMode {
@@ -25,7 +25,7 @@ public class RobotTester extends OpMode {
     public void init() {
         MyTelem.init(telemetry);
         robot = new Robot(hardwareMap);
-        robot.follower.setPose(new Pose(58, 6.5, 90));
+        robot.follower.setPose(RobotConstants.startPose.pose());
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = Turret.TurretState.HOMING;

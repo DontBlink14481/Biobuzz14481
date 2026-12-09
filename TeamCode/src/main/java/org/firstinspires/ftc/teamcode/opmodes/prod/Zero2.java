@@ -90,15 +90,7 @@ public class Zero2 extends LinearOpMode {
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(
-                        new SequentialCommandGroup(
-                            new IntakeCommand(robot, Intake.IntakeState.IN),
-                            new InstantCommand(() -> IntakeConstants.inPower = 1),
-                            new InstantCommand(() -> IntakeConstants.transferInPower = 1),
-                            new InstantCommand(() -> robot.intake.intakeOverCurrent = false),
-                            new InstantCommand(() -> robot.intake.intakeOverCurrent = false)
-                        )
-                )
+                .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
         operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
@@ -133,7 +125,7 @@ public class Zero2 extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(() -> robot.follower.setPose(new Pose(6.25, 6.25, Math.toRadians(90))));
+                .whenPressed(() -> robot.follower.setPose(new Pose(6.75, 6.75, Math.toRadians(90))));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while(opModeInInit()) {
