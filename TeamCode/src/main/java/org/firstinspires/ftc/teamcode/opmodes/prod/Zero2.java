@@ -131,7 +131,7 @@ public class Zero2 extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(() -> robot.follower.setPose(new Pose(6.25, 6.25, 0)));
+                .whenPressed(() -> robot.follower.setPose(new Pose(6.25, 6.25, Math.toRadians(90))));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while(opModeInInit()) {
@@ -149,6 +149,7 @@ public class Zero2 extends LinearOpMode {
             if (hold && !holding) robot.follower.hold(robot.follower.pose());
             if (!hold && holding) robot.follower.stop();
             if (justReleased) Writes.clear();
+
             justReleased = !hold && holding;
             holding = hold;
 
