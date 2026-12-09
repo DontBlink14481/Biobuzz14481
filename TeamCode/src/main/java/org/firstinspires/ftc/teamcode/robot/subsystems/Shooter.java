@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import static org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit.AMPS;
+
+import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
@@ -45,6 +48,7 @@ public class Shooter implements Subsystem {
     @Override
     public void periodic() {
         setState(RobotStates.shooterState);
+        MyTelem.addData("shooterMotor current", shooterMotors.getCurrent(AMPS));
     }
 
     public void setState(ShooterState state) {

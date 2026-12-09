@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Writes { //hardware cashing
-    public static double powerTolerance = 0.01, positionTolerance = 0.001;
+    public static double powerTolerance = 0.01, positionTolerance = 0.004;
     private static final Map<Object, Double> last = new HashMap<>();
 
     public static void clear() {

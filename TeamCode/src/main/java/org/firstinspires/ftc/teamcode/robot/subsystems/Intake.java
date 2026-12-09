@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
@@ -16,6 +17,8 @@ import org.firstinspires.ftc.teamcode.utils.constants.IntakeConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
+import java.util.concurrent.TimeUnit;
+
 public class Intake implements Subsystem {
 
     private final DcMotorEx intakeMotor, transferMotor;
@@ -26,10 +29,14 @@ public class Intake implements Subsystem {
     private ElementMode elementMode = ElementMode.DETECT;
 
     public boolean leftTriggered, rightTriggered;
-
     private boolean inNectarMode = false;
     private final ElapsedTime beamTimer = new ElapsedTime();
     private final ElapsedTime modeTimer = new ElapsedTime();
+
+    public ElapsedTime intakeCurrentTimer = new ElapsedTime();
+    public ElapsedTime transferCurrentTimer = new ElapsedTime();
+    public boolean intakeOverCurrent = false;
+    public boolean transferOverCurrent = false;
 
     public Intake(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.intake);
@@ -37,10 +44,15 @@ public class Intake implements Subsystem {
         intakeMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
         intakeMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
+        intakeMotor.setCurrentAlert(IntakeConstants.transferCurrentLimit, CurrentUnit.AMPS);
+
+
         transferMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.transfer);
         transferMotor.setDirection(DcMotorEx.Direction.REVERSE);
         transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         transferMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
+        transferMotor.setCurrentAlert(IntakeConstants.transferCurrentLimit, CurrentUnit.AMPS);
 
         pinchServo = hardwareMap.get(Servo.class, HardwareConstants.pinch);
         leftBeamBreak = hardwareMap.get(DigitalChannel.class, HardwareConstants.beambreak1);
@@ -51,6 +63,9 @@ public class Intake implements Subsystem {
     public void periodic() {
         updateNectarMode();
         setState(RobotStates.intakeState);
+
+        MyTelem.addData("transfer Motor amps", transferMotor.getCurrent(CurrentUnit.AMPS));
+        MyTelem.addData("intake Motor amps", intakeMotor.getCurrent(CurrentUnit.AMPS));
     }
 
     public void setState(IntakeState state) {
@@ -89,8 +104,25 @@ public class Intake implements Subsystem {
         }
 
         if (RobotStates.blockerState == Blocker.BlockerState.BLOCKED
-                && transferMotor.getCurrent(CurrentUnit.AMPS) > IntakeConstants.transferCurrentLimit) {
-            Writes.power(transferMotor, 0);
+                && intakeMotor.isOverCurrent()) {
+            intakeOverCurrent = true;
+            if(intakeCurrentTimer.time(TimeUnit.MILLISECONDS) > IntakeConstants.currentDelay){
+                IntakeConstants.inPower = 0;
+            }
+        }
+
+        if (RobotStates.blockerState == Blocker.BlockerState.BLOCKED
+                && transferMotor.isOverCurrent()) {
+            transferOverCurrent = true;
+            if(transferCurrentTimer.time(TimeUnit.MILLISECONDS) > IntakeConstants.currentDelay){
+                IntakeConstants.transferInPower = 0;
+            }
+        }
+        if(!intakeOverCurrent){
+            intakeCurrentTimer.reset();
+        }
+        if(!transferOverCurrent){
+            intakeCurrentTimer.reset();
         }
     }
 
