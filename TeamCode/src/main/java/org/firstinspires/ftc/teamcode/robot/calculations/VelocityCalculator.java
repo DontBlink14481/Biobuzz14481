@@ -16,19 +16,18 @@ public class VelocityCalculator {
     public static boolean enabled = true, gate = true;              // gate: only feed when aimed and up to speed
     public static double latencySec = 0.04, farShotTime = 1.0;      // farShotTime: flight time of the 100+ in shot
     public static double pollenTimeScale = 1, nectarTimeScale = 1;  // filmed flight time / predicted
-    public static double aimToleranceDeg = 3, gateTimeoutMs = 750;
+    public static double aimToleranceDeg = 3, gateTimeoutMs = 100;
     public static double turretRate, flightTime;
     public static boolean fireReady = true;
     private static final ElapsedTime gateTimer = new ElapsedTime();
 
-    /** Call once a loop. Returns the pose to aim and range from, with the chassis heading at release. */
     public static Pose update(Robot robot, Velocity v) {
         if (!Double.isFinite(v.vx + v.vy + v.omega)) v = Velocity.zero();
         Pose aim = Robot.getAimPose(), goal = Robot.getGoalPose();
         boolean nectar = robot.intake.inNectarMode();
         Twist twist = v.toTwist(Robot.pose.heading());
         Pose release = Robot.pose.exp(twist, enabled ? latencySec : 0);
-        // turret feedforward = how fast the aim heading turns (solve again 30 ms later) minus the chassis spin
+
         double later = headingTo(aim, launchPoint(release.exp(twist, 0.03), v, goal, nectar));
         Pose effective = launchPoint(release, v, goal, nectar);
         double aimHeading = headingTo(aim, effective);

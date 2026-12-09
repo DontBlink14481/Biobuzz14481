@@ -29,15 +29,15 @@ public class ShootCommand extends SequentialCommandGroup {
     public ShootCommand(Robot robot, int count) {
         this.robot = robot;
 
-        SequentialCommandGroup switches = new SequentialCommandGroup();
-        for (int i = 0; i < 8; i++) {
-            switches.addCommands(
-                    new WaitUntilCommand(() -> !robot.intake.servosSettled()),
-                    new IntakeCommand(robot, Intake.IntakeState.HOLD),
-                    new WaitUntilCommand(this::ready).withTimeout(Math.round(IntakeConstants.holdMaxMs)),
-                    new IntakeCommand(robot, Intake.IntakeState.IN)
-            );
-        }
+//        SequentialCommandGroup switches = new SequentialCommandGroup();
+////        for (int i = 0; i < 8; i++) {
+////            switches.addCommands(
+////                    new WaitUntilCommand(() -> !robot.intake.servosSettled()),
+////                    new IntakeCommand(robot, Intake.IntakeState.HOLD),
+////                    new WaitUntilCommand(this::ready).withTimeout(Math.round(IntakeConstants.holdMaxMs)),
+//                    new IntakeCommand(robot, Intake.IntakeState.IN)
+////            );
+//        }
 
         addCommands(
                 new BlockerCommand(robot, Blocker.BlockerState.BLOCKED),
@@ -48,11 +48,8 @@ public class ShootCommand extends SequentialCommandGroup {
                 new InstantCommand(() -> fedMs = 0),
                 new BlockerCommand(robot, Blocker.BlockerState.UNBLOCKED),
                 new IntakeCommand(robot, Intake.IntakeState.IN),
-                new ParallelRaceGroup(
-                        new WaitUntilCommand(() -> (fedMs += RobotStates.intakeState == Intake.IntakeState.IN && VelocityCalculator.feedAllowed() ? Robot.loopMs : 0)
-                                >= count * IntakeConstants.feedPerPiece),
-                        switches
-                )
+                new WaitUntilCommand(() -> (fedMs += RobotStates.intakeState == Intake.IntakeState.IN && VelocityCalculator.feedAllowed() ? Robot.loopMs : 0)
+                        >= count * IntakeConstants.feedPerPiece)
         );
         addRequirements(robot.intake, robot.blocker);
     }
