@@ -11,12 +11,13 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 
 @Config
 @TeleOp(name = "CR Turret 3 Step")
 public class CRTurretStepTest extends LinearOpMode {
-    public static double stepA = -90, stepB = 0, stepMs = 2000, settleDeg = 0;
+    public static double stepA = -90, stepB = 0, stepMs = 2000, settleDeg = 1;
 
     public void runOpMode() {
         MyTelem.init(telemetry);
@@ -31,6 +32,7 @@ public class CRTurretStepTest extends LinearOpMode {
 
         TurretConstants.targetAngleTesting = stepA;
         RobotStates.turretState = Turret.TurretState.HOMING;
+        ShooterConstants.targetRPM = TurretConstants.testShooterRPM;
         ElapsedTime stepTimer = new ElapsedTime();
         boolean onB = false;
         double from = stepB, overshoot = 0, settleMs = 0, lastOvershoot = 0, lastSettleMs = 0;
@@ -70,10 +72,10 @@ public class CRTurretStepTest extends LinearOpMode {
             MyTelem.addData("error deg", error);
             MyTelem.addData("last step overshoot deg", lastOvershoot);
             MyTelem.addData("last step settle ms", lastSettleMs >= stepMs - 50 ? "didn't settle" : lastSettleMs);
-            MyTelem.addData("kP", NewTurretStuffConstants.kP);
-            MyTelem.addData("kD", NewTurretStuffConstants.kD);
-            MyTelem.addData("crMaxPower", NewTurretStuffConstants.crMaxPower);
-            MyTelem.addLine("raise kP until it overshoots a little, raise kD to stop the overshoot, raise crMaxPower if it's slow");
+            MyTelem.addData("maxAccel", NewTurretStuffConstants.maxAccel);
+            MyTelem.addData("velP", NewTurretStuffConstants.velP);
+            MyTelem.addData("kS", NewTurretStuffConstants.kS);
+            MyTelem.addLine("overshoots: lower maxAccel. buzzes or shakes while moving: lower velP. slow to start: raise breakawayRamp");
         }
     }
 }

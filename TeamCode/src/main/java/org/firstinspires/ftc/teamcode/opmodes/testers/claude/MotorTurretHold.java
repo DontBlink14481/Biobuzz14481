@@ -4,12 +4,12 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
-import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 
 @TeleOp(name = "Motor Turret 2 Hold")
@@ -23,37 +23,29 @@ public class MotorTurretHold extends LinearOpMode {
             return;
         }
         Robot robot = new Robot(hardwareMap);
-        MyTelem.addLine("press start: the turret homes, then holds TurretConstants.targetAngleTesting");
+        MyTelem.addLine("press start: the turret homes, then aims at TurretConstants.targetAngleTesting, with the shooter "
+                + "spinning at testShooterRPM (0 = off) so it shakes like a match");
         MyTelem.update();
         waitForStart();
 
         RobotStates.turretState = Turret.TurretState.HOMING;
+        RobotStates.shooterState = Shooter.ShooterState.MANUAL;
         while (opModeIsActive()) {
             robot.clearBulkCache();
             robot.updatePose();
+            ShooterConstants.targetRPM = TurretConstants.testShooterRPM;
+            robot.shooter.periodic();
             robot.turret.periodic();
             if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) {
                 RobotStates.turretState = Turret.TurretState.TUNING;
             }
 
-            double target = TurretConstants.targetAngleTesting;
-            double angle = robot.turret.getAngle(AngleUnit.DEGREES);
             MyTelem.addData("state", RobotStates.turretState);
-            MyTelem.addData("target deg", target);
-            MyTelem.addData("angle deg", angle);
-            MyTelem.addData("error deg", AngleUnit.normalizeDegrees(target - angle));
-            double errorRad = Math.toRadians(AngleUnit.normalizeDegrees(target - angle));
-            // what setAngle should be sending, without the kD part
-            double expected = NewTurretStuffConstants.kP * errorRad
-                    + (Math.abs(errorRad) > Math.toRadians(1) ? NewTurretStuffConstants.kF * Math.signum(errorRad) : 0);
-            MyTelem.addData("expected power", expected);
-            MyTelem.addData("power", robot.turret.getPower());
+            MyTelem.addData("target deg", TurretConstants.targetAngleTesting);
+            MyTelem.addData("angle deg", robot.turret.getAngle(AngleUnit.DEGREES));
             MyTelem.addData("ticks", robot.turret.getTicks());
-            MyTelem.addData("motor amps", robot.turret.turretMotor.getCurrent(CurrentUnit.AMPS));
-            MyTelem.addData("kP", NewTurretStuffConstants.kP);
-            MyTelem.addData("kD", NewTurretStuffConstants.kD);
-            MyTelem.addData("kF", NewTurretStuffConstants.kF);
-            MyTelem.addLine("change targetAngleTesting and the gains in Dashboard; amps that stay high while it sits still mean kF is too big");
+            MyTelem.addLine("Dashboard: change targetAngleTesting to step it. Set tuneSweepDeg (try 30) to make the target "
+                    + "swing like it does while driving. Graph turret error deg, turret planned speed deg/s and turret speed deg/s");
             MyTelem.update();
         }
     }

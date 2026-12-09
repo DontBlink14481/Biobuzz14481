@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.testers.claude;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -12,8 +13,10 @@ import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.TurretConstants;
 
+@Disabled
 @TeleOp(name = "CR Turret 4 Auto Tune")
 public class CRTurretAutoTune extends LinearOpMode {
+    private static double kP, kI, kD, kF;
     private static final double[] TARGETS = {-90, 0, 90, 180};
     // every gain is tested both directions on both sides, and across 180 both ways (150 -> -150 -> 150)
     private static final double[] STEPS = {90, 0, -90, 0, 150, -150, 150, 0};
@@ -46,10 +49,10 @@ public class CRTurretAutoTune extends LinearOpMode {
         }
 
         // strong temporary gains just to get to each spot
-        NewTurretStuffConstants.kI = 0;
-        NewTurretStuffConstants.kD = 0;
-        NewTurretStuffConstants.kP = 1;
-        NewTurretStuffConstants.kF = 0.8;
+        kI = 0;
+        kD = 0;
+        kP = 1;
+        kF = 0.8;
         double maxBreakaway = 0;
         for (double target : TARGETS) {
             phase = String.format("moving to %.0f", target);
@@ -62,15 +65,15 @@ public class CRTurretAutoTune extends LinearOpMode {
         }
         // kF = highest power that it took to start moving anywhere, plus 10%
         double kF = Math.min(1, KF_MARGIN * maxBreakaway);
-        NewTurretStuffConstants.kF = kF;
+        kF = kF;
         results = String.format("kF %.3f", kF);
 
-        NewTurretStuffConstants.kP = KP[0];
+        kP = KP[0];
         phase = "moving to 0";
         step(0);
         double bestKP = KP[0], bestSettle = STEP_MS, nextKP = 0;
         for (double kP : KP) {
-            NewTurretStuffConstants.kP = kP;
+            kP = kP;
             phase = String.format("kP %.2f", kP);
             double[] r = steps();
             if (!opModeIsActive()) return;
@@ -87,9 +90,9 @@ public class CRTurretAutoTune extends LinearOpMode {
 
         double bestKD = 0;
         if (nextKP > 0) {
-            NewTurretStuffConstants.kP = nextKP;
+            kP = nextKP;
             for (double kD : KD) {
-                NewTurretStuffConstants.kD = kD;
+                kD = kD;
                 phase = String.format("kP %.2f, kD %.2f", nextKP, kD);
                 double[] r = steps();
                 if (!opModeIsActive()) return;
@@ -101,8 +104,8 @@ public class CRTurretAutoTune extends LinearOpMode {
                 }
             }
         }
-        NewTurretStuffConstants.kP = bestKP;
-        NewTurretStuffConstants.kD = bestKD;
+        kP = bestKP;
+        kD = bestKD;
         results += String.format(", kP %.2f, kD %.2f", bestKP, bestKD);
 
         phase = "done: holding forward";
@@ -112,10 +115,10 @@ public class CRTurretAutoTune extends LinearOpMode {
             tick();
             robot.turret.periodic();
             MyTelem.addLine("put these in NewTurretStuffConstants:");
-            MyTelem.addData("kF", NewTurretStuffConstants.kF);
-            MyTelem.addData("kP", NewTurretStuffConstants.kP);
+            MyTelem.addData("kF", kF);
+            MyTelem.addData("kP", kP);
             MyTelem.addData("kI", 0);
-            MyTelem.addData("kD", NewTurretStuffConstants.kD);
+            MyTelem.addData("kD", kD);
             MyTelem.addData("worst settle ms", bestSettle >= STEP_MS ? "didn't settle" : bestSettle);
             MyTelem.addData("angle deg", robot.turret.getAngle(AngleUnit.DEGREES));
         }
