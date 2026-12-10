@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes.prod;
 
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
@@ -45,7 +47,7 @@ public class Zero2 extends LinearOpMode {
     public static double driveExpo = 2, turnExpo = 3;
     public static boolean curvedDrive = false;
     public static double turnScale = 3;
-    public static double deadzone = 0.05;
+    public static double deadzone = 0.04;
     public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
     public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
 
@@ -84,6 +86,7 @@ public class Zero2 extends LinearOpMode {
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
         RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CENTER : Turret.TurretState.HOMING;
+        RobotStates.flowerState = Flower.FlowerState.OFF;
 
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
@@ -120,8 +123,14 @@ public class Zero2 extends LinearOpMode {
                 .whenPressed(() -> Turret.turretOffset++);
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
-                .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
-                .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
+                .whenPressed(new ParallelCommandGroup(
+                        new FlowerCommand(robot, Flower.FlowerState.ON),
+                        new IntakeCommand(robot, Intake.IntakeState.IN)
+                ))
+                .whenReleased(new ParallelCommandGroup(
+                        new FlowerCommand(robot, Flower.FlowerState.OFF),
+                        new IntakeCommand(robot, Intake.IntakeState.OFF)
+                ));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(() -> robot.follower.setPose(new Pose(6.75, 6.75, Math.toRadians(90))));
 
@@ -159,6 +168,7 @@ public class Zero2 extends LinearOpMode {
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("holding", holding);
+            MyTelem.addData("flower", RobotStates.flowerState);
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
