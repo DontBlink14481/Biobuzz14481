@@ -72,10 +72,6 @@ public class CRTurretStepTest extends LinearOpMode {
             MyTelem.addData("error deg", error);
             MyTelem.addData("last step overshoot deg", lastOvershoot);
             MyTelem.addData("last step settle ms", lastSettleMs >= stepMs - 50 ? "didn't settle" : lastSettleMs);
-            MyTelem.addData("maxAccel", NewTurretStuffConstants.maxAccel);
-            MyTelem.addData("velP", NewTurretStuffConstants.velP);
-            MyTelem.addData("kS", NewTurretStuffConstants.kS);
-            MyTelem.addLine("overshoots: lower maxAccel. buzzes or shakes while moving: lower velP. slow to start: raise breakawayRamp");
         }
     }
 }
