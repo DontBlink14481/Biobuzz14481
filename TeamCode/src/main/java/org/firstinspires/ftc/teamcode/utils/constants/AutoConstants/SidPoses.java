@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.utils.DashPose;
 @Config
 public class SidPoses {
 
-    public static DashPose start = new DashPose(37.5, 18.5, 180);
+    public static DashPose start = new DashPose(38.04, 18.7, 180);
     public static DashPose point1 = new DashPose(8, 7, 180);
 
     public static DashPose point2 = new DashPose(40, 114, 90);

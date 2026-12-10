@@ -152,7 +152,9 @@ public class Robot {
     }
 
     public static Pose getAimPose() {
-        return goal == Goal.RIGHT ? RobotConstants.rightOpening.pose() : RobotConstants.leftOpening.pose();
+        boolean blue = alliance == Alliance.BLUE;
+        if (goal == Goal.RIGHT) return (blue ? RobotConstants.blueTurretRight : RobotConstants.redTurretRight).pose();
+        return (blue ? RobotConstants.blueTurretLeft : RobotConstants.redTurretLeft).pose();
     }
 
     public static boolean inShootingZone() {

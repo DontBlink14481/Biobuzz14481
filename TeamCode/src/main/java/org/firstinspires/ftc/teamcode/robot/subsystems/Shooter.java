@@ -48,7 +48,7 @@ public class Shooter implements Subsystem {
     @Override
     public void periodic() {
         setState(RobotStates.shooterState);
-        MyTelem.addData("shooterMotor current", shooterMotors.getCurrent(AMPS));
+//        MyTelem.addData("shooterMotor current", shooterMotors.getCurrent(AMPS));
     }
 
     public void setState(ShooterState state) {

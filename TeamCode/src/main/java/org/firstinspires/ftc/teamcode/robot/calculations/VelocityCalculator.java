@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.utils.constants.*;
 /** Shoot on the move (SOTM paper): aim and range as if the ball left from pivot + velocity * flight time. */
 @Config
 public class VelocityCalculator {
-    public static boolean enabled = true, gate = true;              // gate: only feed when aimed and up to speed
+    public static boolean enabled = false, gate = true;              // gate: only feed when aimed and up to speed
     public static double latencySec = 0.04, farShotTime = 1.0;      // farShotTime: flight time of the 100+ in shot
     public static double pollenTimeScale = 1, nectarTimeScale = 1;  // filmed flight time / predicted
     public static double aimToleranceDeg = 3, gateTimeoutMs = 100;

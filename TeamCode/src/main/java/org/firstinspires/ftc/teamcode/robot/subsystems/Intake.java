@@ -61,8 +61,8 @@ public class Intake implements Subsystem {
 
         MyTelem.addData("intake stalled", intakeStall.isStalled());
         MyTelem.addData("transfer stalled", transferStall.isStalled());
-        MyTelem.addData("transfer Motor amps", transferMotor.getCurrent(CurrentUnit.AMPS));
-        MyTelem.addData("intake Motor amps", intakeMotor.getCurrent(CurrentUnit.AMPS));
+//        MyTelem.addData("transfer Motor amps", transferMotor.getCurrent(CurrentUnit.AMPS));
+//        MyTelem.addData("intake Motor amps", intakeMotor.getCurrent(CurrentUnit.AMPS));
     }
 
     public void setState(IntakeState state) {

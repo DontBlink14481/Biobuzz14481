@@ -65,7 +65,7 @@ public class ShooterCalculator {
         if(d >= 100){
             return new CalculationResult(0.6, turretAngleRad, 3000, true);
         }
-        return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
+        return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm + ShooterConstants.nectarRpmOffset, true);
     }
 
     public static void buildTable() {

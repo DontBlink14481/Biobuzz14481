@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.prod;
 
 import org.firstinspires.ftc.robotcontroller.external.samples.ConceptRampMotorSpeed;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.utils.Writes;
@@ -43,18 +44,9 @@ import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 @Config
 @TeleOp
 public class Zero2 extends LinearOpMode {
-    public static double parkTime = 5;
     private boolean manualHood = false;
-    public static double driveExpo = 2, turnExpo = 3;
-    public static boolean curvedDrive = false;
-    public static double turnScale = 3;
     public static double deadzone = 0.05;
-    public static double hoodPos = (ShooterConstants.hoodMin + ShooterConstants.hoodMax) / 2;
-    public Intake.ElementMode elementMode = Intake.ElementMode.DETECT;
-
-    public static double curve(double input, double expo) {
-        return Math.copySign(Math.pow(Math.abs(input), expo), input);
-    }
+    public Intake.ElementMode elementMode = Intake.ElementMode.POLLEN;
 
     public static double deadzone(double input) {
         return Math.abs(input) < deadzone ? 0 : input;
@@ -64,8 +56,7 @@ public class Zero2 extends LinearOpMode {
     public void runOpMode() {
         MyTelem.init(telemetry);
         TimerEx timer = new TimerEx(120);
-        ElapsedTime brakeTimer = new ElapsedTime();
-        Pose startPose = Robot.pose;
+        Pose startPose = new Pose(70.75, 70.75, 0); //instead of robot.pose
         Robot robot = new Robot(hardwareMap, true);
 //        boolean holding = false, justReleased = false;
 
@@ -160,7 +151,7 @@ public class Zero2 extends LinearOpMode {
 
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
-//            MyTelem.addData("holding", holding);
+            MyTelem.addData("distance from goal", ShooterCalculator.distance(Robot.pose, Robot.getGoalPose()));
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
@@ -171,6 +162,8 @@ public class Zero2 extends LinearOpMode {
             MyTelem.addData("turret target", Math.toDegrees(robot.turret.getTargetAngle()));
             MyTelem.addData("turret angle", Math.toDegrees(robot.turret.getAngle()));
             MyTelem.addData("turret power", robot.turret.getPower());
+            MyTelem.addData("aim pose", Robot.getAimPose());
+            MyTelem.addData("turret pose", robot.turret.pose);
             robot.update();
             if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.CONTINUOUS;
         }
