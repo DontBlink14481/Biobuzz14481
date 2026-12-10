@@ -17,6 +17,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
@@ -107,8 +108,9 @@ public class Turret implements Subsystem {
         posePrepared = false;
 
         measureSpeed();
-        MyTelem.addData("turret motor amps", turretMotor.getCurrent(CurrentUnit.AMPS));
+//        MyTelem.addData("turret motor amps", turretMotor.getCurrent(CurrentUnit.AMPS));
         setCRState(RobotStates.turretState);
+        logAimLine();
         MyTelem.addData("turret error deg", Math.toDegrees(lastError));
         MyTelem.addData("turret speed deg/s", Math.toDegrees(measuredSpeed));
         MyTelem.addData("turret power cmd", lastPowerCmd);
@@ -162,7 +164,7 @@ public class Turret implements Subsystem {
                 setPower(!homed && homingTimer.milliseconds() < NewTurretStuffConstants.homeTimeoutMs ? NewTurretStuffConstants.homePower : 0);
                 break;
             default:
-                setZeroPower(DcMotorEx.ZeroPowerBehavior.FLOAT);
+                setZeroPower(DcMotorEx.ZeroPowerBehavior.BRAKE);
                 setPower(0);
                 break;
         }
@@ -180,6 +182,20 @@ public class Turret implements Subsystem {
     public void zeroForward() {
         ticksI = getTicks() + NewTurretStuffConstants.switchDeg / (NewTurretStuffConstants.encoderSign * ticksToDeg);
         homed = true;
+    }
+
+    private void logAimLine() {
+        Pose target = Robot.getAimPose();
+        double c = Math.cos(pose.heading()), s = Math.sin(pose.heading());
+        double toXLine = Math.abs(c) > 1e-3 ? (target.x() - pose.x()) / c : -1;
+        double toOpening = Math.abs(s) > 1e-3 ? (target.y() - pose.y()) / s : -1;
+        MyTelem.addData("aim y on hive x line", toXLine > 0 ? pose.y() + toXLine * s : Double.NaN);
+        MyTelem.addData("aim x on opening line", toOpening > 0 ? pose.x() + toOpening * c : Double.NaN);
+        MyTelem.addData("aim miss right in", toOpening > 0 ? (pose.x() + toOpening * c - target.x()) * Math.signum(s) : Double.NaN);
+    }
+
+    public void resetPid() {
+        pidController.reset();
     }
 
     public double getSpeed() {

@@ -4,7 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public class TurretConstants {
-    public static double p=1.2, i=0, d=0.09, f=0.31;
+    public static double p=0.205, i=0, d=0.005, f=0.16;
     public static double fTolDeg = 0.75;
     public static double forwardPos = 0.5;
     // Turret/servo rotation = (80 / 20) * (26 / 103) = 96 / 103.
@@ -20,7 +20,6 @@ public class TurretConstants {
     public static double targetAngleTesting = 0;
     public static double tuneSweepDeg = 0;
     public static double tuneSweepPeriodSec = 3;
-    public static double testShooterRPM = 2900;
 
     public static double ticksI = 0;
 
