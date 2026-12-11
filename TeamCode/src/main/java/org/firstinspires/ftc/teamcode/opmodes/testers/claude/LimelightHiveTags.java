@@ -4,26 +4,29 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.teamcode.robot.Robot.Goal;
+import org.firstinspires.ftc.teamcode.utils.DashPose;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 
 @TeleOp(name = "Limelight Hive Tags")
 public class LimelightHiveTags extends LinearOpMode {
+
+    public static int alliance = 0;
+    public static DashPose pose = new DashPose(0, 0, 0);
+
     public void runOpMode() {
         MyTelem.init(telemetry);
         Robot robot = new Robot(hardwareMap, false);
         waitForStart();
 
         while (opModeIsActive()) {
+            Robot.alliance = Robot.Alliance.values()[alliance];
+            Robot.pose = pose.pose();
+
             robot.limelight.periodic();
-            for (Goal cell : Goal.values()) {
-                if (!robot.limelight.sees(cell))
-                    continue;
 
-                MyTelem.addData(cell.name() + " height", robot.limelight.getHeight(cell));
-                MyTelem.addData(cell.name() + " up", robot.limelight.isUp(cell));
-
-            }
+            MyTelem.addData("Alliance", Robot.alliance);
+            MyTelem.addData("Hive", robot.limelight.hives[Robot.alliance.ordinal()].up);
+            MyTelem.addData("Ms Since Last Seen", robot.limelight.hives[Robot.alliance.ordinal()].lastSeenMs());
             MyTelem.update();
         }
         robot.stop();

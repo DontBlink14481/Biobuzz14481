@@ -18,7 +18,6 @@ import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.teamcode.robot.Robot.Goal;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
@@ -46,7 +45,7 @@ public class SidThreeTip extends OpMode {
 
     Command auto;
     public static int shotCount = 4;
-    boolean secondTipped;
+    boolean tipped;
 
     public static long parkThresholdMs = 2000;
 
@@ -55,7 +54,7 @@ public class SidThreeTip extends OpMode {
         MyTelem.init(telemetry);
 
         auto = null;
-        secondTipped = false;
+        tipped = false;
         timer = new TimerEx(30);
         robot = new Robot(hardwareMap);
         robot.follower.setPose(start.pose());
@@ -180,11 +179,8 @@ public class SidThreeTip extends OpMode {
     boolean checkSecondTip() {
         if (!robot.limelight.exists()) return true;
 
-        boolean visible = robot.limelight.sees(Goal.LEFT);
-        secondTipped = visible && !robot.limelight.isUp(Goal.LEFT);
-        MyTelem.addData("Left hive cell visible", visible);
-        MyTelem.addData("Second tipped", secondTipped);
-        return secondTipped;
+        tipped = !robot.limelight.isUp();
+        return tipped;
     }
 
     Command buildAuto() {
