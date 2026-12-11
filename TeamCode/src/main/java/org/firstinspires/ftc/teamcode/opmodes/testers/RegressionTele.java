@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes.testers;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -14,7 +12,6 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.robot.calculations.CalculationResult;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ResetPoseCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
@@ -26,8 +23,8 @@ import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
 @Config
-@TeleOp(name = "TestTele")
-public class TestTele extends LinearOpMode {
+@TeleOp(name = "RegressionTele")
+public class RegressionTele extends LinearOpMode {
 
     public static double rpm = 2500;
     public static double hood = 0.4;
@@ -63,26 +60,14 @@ public class TestTele extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            if (RobotStates.shooterState == Shooter.ShooterState.MANUAL) {
-                robot.shooter.setTargetRPM(rpm);
-                robot.shooter.setHoodPos(hood);
-//                robot.blocker.setState(Blocker.BlockerState.UNBLOCKED);
-            }
-
-//            robot.intake.setState(Intake.IntakeState.IN);
-
-//            robot.turret.setManualPosition(turretPosition);
-            if (!gamepad1.cross) RobotStates.blockerState = Blocker.BlockerState.BLOCKED; //double check the real reason we need this cuz i have no idea its not working without it hough
+            robot.shooter.setTargetRPM(rpm);
+            robot.shooter.setHoodPos(hood);
+            if (!gamepad1.cross) RobotStates.blockerState = Blocker.BlockerState.BLOCKED;
 
             robot.intake.setElementMode(element);
-
             robot.follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-//            ManualDrive.driveOrHold(
-//                    robot.follower,
-//                    -gamepad1.left_stick_y,
-//                    -gamepad1.left_stick_x,
-//                    -gamepad1.right_stick_x
-//            );
+
+
             CalculationResult shot = robot.shooter.lastResult;
             Pose turretPose = Turret.pose;
             Pose goalPose = Robot.getGoalPose();
@@ -106,7 +91,6 @@ public class TestTele extends LinearOpMode {
                 MyTelem.addData("shot valid", shot.valid);
             }
             MyTelem.addData("pinch servo position", robot.intake.pinchServo.getPosition());
-
             MyTelem.addData("hood pos", robot.shooter.getHoodPos());
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("rpm", robot.shooter.getRPM());
