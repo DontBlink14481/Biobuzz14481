@@ -114,7 +114,7 @@ public class Zero2 extends LinearOpMode {
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(() -> robot.follower.setPose(new Pose(6.75, 6.75, Math.toRadians(90))));
+                .whenPressed(() -> robot.follower.setPose( new Pose(5.39, 11.82, Math.toRadians(270))));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while (opModeInInit()) {
