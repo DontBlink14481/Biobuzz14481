@@ -24,6 +24,7 @@ public class Flower implements Subsystem {
 
     public void setState(FlowerState state) {
         if (state == null) return;
+//        if(state == RobotStates.flowerState) return;
         RobotStates.flowerState = state;
 
         switch (state) {
