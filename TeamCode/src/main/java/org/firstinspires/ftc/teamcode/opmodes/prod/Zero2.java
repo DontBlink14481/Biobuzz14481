@@ -43,10 +43,6 @@ import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 @TeleOp
 public class Zero2 extends LinearOpMode {
     private boolean manualHood = false;
-    public static double deadzone = 0.04;
-    public static double deadzone(double input) {
-        return Math.abs(input) < deadzone ? 0 : input;
-    }
 
     @Override
     public void runOpMode() {
@@ -137,7 +133,7 @@ public class Zero2 extends LinearOpMode {
             holding = hold;
 
             if (!holding) {
-                double y = deadzone(-gamepad1.left_stick_y), x = deadzone(gamepad1.left_stick_x) * 1.1, rx = deadzone(gamepad1.right_stick_x);
+                double y = (-gamepad1.left_stick_y), x = (gamepad1.left_stick_x) * 1.1, rx = (gamepad1.right_stick_x);
 
                 double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
 

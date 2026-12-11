@@ -23,7 +23,7 @@ public class VelocityCalculator {
 
     public static Pose update(Robot robot, Velocity v) {
         if (!Double.isFinite(v.vx + v.vy + v.omega)) v = Velocity.zero();
-        Pose aim = Robot.getAimPose(), goal = Robot.getGoalPose();
+        Pose aim = Robot.getAimPose(), goal = aim;
         boolean nectar = robot.intake.inNectarMode();
         Twist twist = v.toTwist(Robot.pose.heading());
         Pose release = Robot.pose.exp(twist, enabled ? latencySec : 0);

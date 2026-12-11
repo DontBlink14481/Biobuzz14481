@@ -189,7 +189,7 @@ public class SidThreeTip extends OpMode {
 
     Command buildAuto() {
         return new SequentialCommandGroup(
-                new TurretCommand(robot, Turret.TurretState.CONTINUOUS),
+                new TurretCommand(robot, Turret.TurretState.SET),
                 new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
                 new FollowCommand(robot, Sid.path1(), cornerTimeoutMs),
                 new FollowCommand(robot, Sid.path2(), longPathTimeoutMs),

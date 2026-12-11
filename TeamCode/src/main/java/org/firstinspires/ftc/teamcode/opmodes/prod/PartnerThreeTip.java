@@ -131,7 +131,7 @@ public class PartnerThreeTip extends OpMode {
 
     Command buildAuto() {
         return new SequentialCommandGroup(
-                new TurretCommand(robot, Turret.TurretState.CONTINUOUS),
+                new TurretCommand(robot, Turret.TurretState.SET),
                 new WaitCommand(tipWaitMs),
                 new ShootCommand(robot, shotCount).afterDelay(firstShotWaitMs),
                 new FollowCommand(robot, PartnerFirst.path1(), pathTimeoutMs).withFlowerOn(),

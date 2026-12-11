@@ -57,10 +57,9 @@ public class Turret implements Subsystem {
     private static boolean homed = false;
     private TurretState lastCRState = null;
     private final ElapsedTime homingTimer = new ElapsedTime();
-
+    private double manualPosition = 0.5;
     public static double degreesThreshold = 2;
     public double targetAngleRad = 0;
-    private double manualPosition = 0.5;
     private long aimUpdateCount = 0;
 
     private PIDController pidController = new PIDController(p, i, d);
@@ -110,7 +109,7 @@ public class Turret implements Subsystem {
         measureSpeed();
 //        MyTelem.addData("turret motor amps", turretMotor.getCurrent(CurrentUnit.AMPS));
         setCRState(RobotStates.turretState);
-        logAimLine();
+//        logAimLine();
         MyTelem.addData("turret error deg", Math.toDegrees(lastError));
         MyTelem.addData("turret speed deg/s", Math.toDegrees(measuredSpeed));
         MyTelem.addData("turret power cmd", lastPowerCmd);
@@ -238,13 +237,11 @@ public class Turret implements Subsystem {
         zeroPower = behavior;
     }
 
-    public boolean atAngle() {
-        return Math.abs(getAngle(AngleUnit.DEGREES) - Math.toDegrees(targetAngleRad)) < degreesThreshold;
-    }
 
     public void setPower(double power) {
         lastPowerCmd = power;
         if (turretMotor == null) return;
+        MyTelem.addData("expected power", power);
         power *= RobotConstants.nominalVoltage / Math.max(RobotConstants.voltage, 9);
         power = Range.clip(power, -NewTurretStuffConstants.crMaxPower, NewTurretStuffConstants.crMaxPower);
         Writes.power(turretMotor, power);

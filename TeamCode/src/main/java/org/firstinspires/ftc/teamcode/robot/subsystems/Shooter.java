@@ -48,6 +48,7 @@ public class Shooter implements Subsystem {
     @Override
     public void periodic() {
         setState(RobotStates.shooterState);
+//        MyTelem.addData("Shooter motor set power", )
 //        MyTelem.addData("shooterMotor current", shooterMotors.getCurrent(AMPS));
     }
 
@@ -77,12 +78,11 @@ public class Shooter implements Subsystem {
         double power = 0;
         if (ShooterConstants.targetRPM <= 0) {
             power = 0;
-        } else if (getRPM() <= ShooterConstants.targetRPM) {
+        } else if (getRPM() < ShooterConstants.targetRPM) {
             power = 1;
-        } else{
-            power = 0;
         }
         Writes.power(shooterMotors, power);
+        MyTelem.addData("Shooter motor set power", power);
         if (state != ShooterState.DISABLED) {
             Writes.position(shiftServo, nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos : ShooterConstants.pollenPos);
         }
@@ -95,7 +95,7 @@ public class Shooter implements Subsystem {
             return;
         }
         //pollen 71, 71+17.8, nectar 65, 65+17.8
-        lastResult = ShooterCalculator.calculate(Robot.effectivePose, Robot.getGoalPose(), nectarModeSupplier.getAsBoolean());
+        lastResult = ShooterCalculator.calculate(Robot.effectivePose, Robot.getAimPose(), nectarModeSupplier.getAsBoolean());
         if (lastResult.valid) {
             setTargetRPM(lastResult.rpm);
             setHoodAngle(lastResult.hoodAngleRad);

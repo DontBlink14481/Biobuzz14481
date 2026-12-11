@@ -20,9 +20,9 @@ public class ShooterCalculator {
     public static double launchHeight = 10.9;
 
     public static double angle60 = 70.49, angle66 = 72.82, angle71 = 73.55;
-    private static final double[] POLLEN_DISTANCE = {30, 40, 45, 50, 60};
-    private static final double[] POLLEN_HOOD = {0.68, 0.63, 0.61, 0.60, 0.60};
-    private static final double[] POLLEN_RPM = {2900, 2950, 3050, 3050, 3200};
+    private static final double[] POLLEN_DISTANCE = {30, 35, 40, 45, 50, 55, 60};
+    private static final double[] POLLEN_HOOD = {0.75, 0.71, 0.66, 0.62, 0.60, 0.61, 0.60};
+    private static final double[] POLLEN_RPM = {2975, 2925, 3050, 3075, 3075, 3150, 3200};
 
 
     private static final double[] NECTAR_DISTANCE = {30, 40, 50, 60};
@@ -44,7 +44,7 @@ public class ShooterCalculator {
         double dx = goalPose.x() - turretPose.x();
         double dy = goalPose.y() - turretPose.y();
         double turretAngleRad = Math.atan2(dy, dx);
-        double d = Math.hypot(dx, dy) + ShooterConstants.distanceOffset;
+        double d = Math.hypot(dx, dy);
 
         if (nectar) {
             double hood = lookup(NECTAR_DISTANCE, NECTAR_HOOD, d);
@@ -117,7 +117,7 @@ public class ShooterCalculator {
     static double flightTime(Pose turretPose, Pose goalPose, boolean nectar) {
         CalculationResult shot = calculate(turretPose, goalPose, nectar);
         double rpm = Math.min(shot.rpm, ShooterConstants.maxRPM);
-        double d = distance(turretPose, goalPose) + ShooterConstants.distanceOffset;
+        double d = distance(turretPose, goalPose);
         if (!nectar) d += ShooterConstants.pollenAimDepth;
         if (!shot.valid || !Double.isFinite(rpm) || rpm <= 0 || d <= 0) return Double.NaN;
         

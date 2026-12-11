@@ -28,8 +28,7 @@ public class RegressionTele extends LinearOpMode {
 
     public static double rpm = 2500;
     public static double hood = 0.4;
-    public static double turretPosition = 0.5;
-    public static Intake.ElementMode element = Intake.ElementMode.DETECT;
+    public static Intake.ElementMode element = Intake.ElementMode.POLLEN;
 
     @Override
     public void runOpMode() {
@@ -70,7 +69,7 @@ public class RegressionTele extends LinearOpMode {
 
             CalculationResult shot = robot.shooter.lastResult;
             Pose turretPose = Turret.pose;
-            Pose goalPose = Robot.getGoalPose();
+            Pose goalPose = Robot.getAimPose();
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
             MyTelem.addData("pose x in", Robot.pose.x());
