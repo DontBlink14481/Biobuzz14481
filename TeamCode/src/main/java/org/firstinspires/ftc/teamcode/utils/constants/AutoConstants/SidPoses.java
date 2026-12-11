@@ -8,13 +8,15 @@ import org.firstinspires.ftc.teamcode.utils.DashPose;
 public class SidPoses {
 
     public static DashPose start = new DashPose(38.04, 18.7, 180);
-    public static DashPose point1 = new DashPose(8, 7, 180);
+    public static DashPose truestart = new DashPose(38.04, 7, 180);
+
+    public static DashPose point1 = new DashPose(8, 6.25, 180);
 
     public static DashPose point2 = new DashPose(40, 114, 90);
     public static DashPose point2Control1 = new DashPose(24, 6.75);
     public static DashPose point2Control2 = new DashPose(40, 108);
 
-    public static DashPose point3 = new DashPose(46, 123.9791, 90);
+    public static DashPose point3 = new DashPose(46, 126, 90);
 
     public static DashPose point4 = new DashPose(7, 102, -90);
     public static DashPose point4Control1 = new DashPose(46, 110);

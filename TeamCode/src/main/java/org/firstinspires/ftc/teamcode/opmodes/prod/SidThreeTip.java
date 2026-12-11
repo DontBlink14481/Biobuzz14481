@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.skeletonarmy.marrow.TimerEx;
@@ -79,7 +80,6 @@ public class SidThreeTip extends OpMode {
         robot.updatePose();
         robot.turret.periodic();
         if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
-        robot.flower.periodic();
 
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
@@ -91,7 +91,11 @@ public class SidThreeTip extends OpMode {
     public void start() {
         if (auto == null) auto = buildAuto();
 
+//        new ParallelCommandGroup(
         auto.schedule();
+//            new RunCommand(() -> robot.update())
+//        )*/.schedule();
+
         timer.start();
     }
 
@@ -111,7 +115,7 @@ public class SidThreeTip extends OpMode {
 
     public static class Sid {
         public static Path path1() {
-            return Paths.line(start.pose(), point1.pose()).constant(point1.pose());
+            return Paths.line(truestart.pose(), point1.pose()).constant(point1.pose());
         }
 
         public static Path path2() {
