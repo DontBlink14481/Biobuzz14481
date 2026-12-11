@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.config.Config;
 public class ShooterConstants {
     public static double restingRPM = 3000;
     public static double maxRPM = 6000;
-    public static double rpmTolerance = 100;
+    public static double rpmTolerance = 50;
     public static double brakePower = 0.2, brakeAboveRpm = 100;
     public static double kF = 0;
     public static double spinUpTimeout = 1000;

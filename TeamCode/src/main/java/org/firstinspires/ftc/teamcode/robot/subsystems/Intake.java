@@ -6,6 +6,8 @@ import org.firstinspires.ftc.teamcode.utils.StallDetector;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
@@ -23,10 +25,8 @@ public class Intake implements Subsystem {
     private final DcMotorEx intakeMotor, transferMotor;
 
     public Servo pinchServo;
-    private final DigitalChannel leftBeamBreak, rightBeamBreak;
-
-    private ElementMode elementMode = ElementMode.DETECT;
-
+    private final DigitalChannel leftBeamBreak;
+    private ElementMode elementMode = ElementMode.POLLEN;
     public boolean leftTriggered, rightTriggered;
     private boolean inNectarMode = false;
     private final ElapsedTime beamTimer = new ElapsedTime();
@@ -37,13 +37,13 @@ public class Intake implements Subsystem {
 
     public Intake(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.intake);
-        intakeMotor.setDirection(DcMotorEx.Direction.FORWARD);
+        intakeMotor.setDirection(DcMotorEx.Direction.REVERSE);
         intakeMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
         intakeMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         transferMotor = hardwareMap.get(DcMotorEx.class, HardwareConstants.transfer);
-        transferMotor.setDirection(DcMotorEx.Direction.REVERSE);
-        transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        transferMotor.setDirection(DcMotorEx.Direction.FORWARD);
+        transferMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
         transferMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
         intakeStall = new StallDetector(intakeMotor);
@@ -51,7 +51,6 @@ public class Intake implements Subsystem {
 
         pinchServo = hardwareMap.get(Servo.class, HardwareConstants.pinch);
         leftBeamBreak = hardwareMap.get(DigitalChannel.class, HardwareConstants.beambreak1);
-        rightBeamBreak = hardwareMap.get(DigitalChannel.class, HardwareConstants.beambreak2);
     }
 
     @Override
@@ -69,6 +68,7 @@ public class Intake implements Subsystem {
         if (state == null) return;
         if (RobotStates.intakeState == IntakeState.DISABLED && state != IntakeState.DISABLED) return;
         RobotStates.intakeState = state;
+
         if (state != IntakeState.DISABLED) {
             Writes.position(pinchServo, inNectarMode ? IntakeConstants.nectarPos : IntakeConstants.pollenPos);
         }
@@ -80,19 +80,11 @@ public class Intake implements Subsystem {
         switch (state) {
             case IN:
                 intakePower = IntakeConstants.inPower;
-                transferPower = VelocityCalculator.feedAllowed() ? IntakeConstants.transferInPower : 0;
+                transferPower = IntakeConstants.transferInPower;
                 break;
             case OUT:
                 intakePower = IntakeConstants.outPower;
                 transferPower = IntakeConstants.transferOutPower;
-                break;
-            case HOLD:
-                intakePower = IntakeConstants.inPower;
-                transferPower = 0;
-                break;
-            case TRANSFER_ONLY:
-                intakePower = 0;
-                transferPower = IntakeConstants.transferInPower * RobotConstants.nominalVoltage / RobotConstants.voltage;
                 break;
             default:
                 intakePower = 0;
@@ -120,7 +112,6 @@ public class Intake implements Subsystem {
     private void updateNectarMode() {
         boolean wasTriggered = leftTriggered;
         leftTriggered = leftBeamBreak.getState();
-        rightTriggered = rightBeamBreak.getState();
         if (leftTriggered != wasTriggered) beamTimer.reset();
 
         boolean nectar = inNectarMode;
@@ -149,6 +140,6 @@ public class Intake implements Subsystem {
     }
 
     public enum IntakeState {
-        IN, OUT, HOLD, TRANSFER_ONLY, OFF, DISABLED
+        IN, OUT, OFF, DISABLED
     }
 }

@@ -20,8 +20,9 @@ public class ShooterCalculator {
     public static double launchHeight = 10.9;
 
     public static double angle60 = 70.49, angle66 = 72.82, angle71 = 73.55;
-    private static final double[] POLLEN_DISTANCE = {30, 40, 50, 60, 70};
-    private static final double[] POLLEN_HOOD = {0.66, 0.63, 0.60, 0.60, 0.60};
+    private static final double[] POLLEN_DISTANCE = {30, 40, 45, 50, 60};
+    private static final double[] POLLEN_HOOD = {0.68, 0.63, 0.61, 0.60, 0.60};
+    private static final double[] POLLEN_RPM = {2900, 2950, 3050, 3050, 3200};
 
 
     private static final double[] NECTAR_DISTANCE = {30, 40, 50, 60};
@@ -51,21 +52,13 @@ public class ShooterCalculator {
             return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
         }
 
-        d += ShooterConstants.pollenAimDepth;
-
-        if (rpmTable == null || !Arrays.equals(tableKey, tableKey())) buildTable();
-
-        double index = (Range.clip(d, TABLE_MIN, TABLE_MAX) - TABLE_MIN) / TABLE_STEP;
-        int i = Math.min((int) index, rpmTable.length - 2);
-        double rpm = rpmTable[i] + (index - i) * (rpmTable[i + 1] - rpmTable[i]);
-        if (Double.isNaN(rpm)) return CalculationResult.invalid(turretAngleRad);
-
-        double hood = lookup(POLLEN_DISTANCE, POLLEN_HOOD, d);
-
-        if(d >= 100){
+        if (d + ShooterConstants.pollenAimDepth >= 100) {
             return new CalculationResult(0.6, turretAngleRad, 3000, true);
         }
-        return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm + ShooterConstants.nectarRpmOffset, true);
+
+        double hood = lookup(POLLEN_DISTANCE, POLLEN_HOOD, d);
+        double rpm = lookup(POLLEN_DISTANCE, POLLEN_RPM, d);
+        return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
     }
 
     public static void buildTable() {

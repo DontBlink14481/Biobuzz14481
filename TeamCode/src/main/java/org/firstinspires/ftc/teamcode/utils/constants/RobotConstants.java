@@ -20,13 +20,13 @@ public class RobotConstants {
     public static DashPose centerPose = new DashPose(70.75, 70.75, 0);
     public static DashPose startPose = new DashPose(59, 6.75, 90);
 
-    public static Pose rightGoal = new Pose(59, 70.75 - 15.8);
-    public static Pose leftGoal = new Pose(59, 70.75 + 15.8);
+    public static Pose rightGoal = new Pose(59, 70.75 - 19.75);
+    public static Pose leftGoal = new Pose(59, 70.75 + 19.75);
 
-    public static DashPose redTurretRight = new DashPose(59, 70.75 - 19.75);
-    public static DashPose redTurretLeft = new DashPose(59, 70.75 + 19.75);
-    public static DashPose blueTurretRight = new DashPose(59, 70.75 - 19.75);
-    public static DashPose blueTurretLeft = new DashPose(58, 70.75 + 19.75);
+    public static DashPose redTurretRight = new DashPose(59, 70.75 - 10.75);
+    public static DashPose redTurretLeft = new DashPose(59, 70.75 + 10.75);
+    public static DashPose blueTurretRight = new DashPose(59, 70.75 - 10.75);
+    public static DashPose blueTurretLeft = new DashPose(58, 70.75 + 10.75);
 
-    public static double goalWidth = 20; // inches
+    public static double goalWidth = 20;
 }

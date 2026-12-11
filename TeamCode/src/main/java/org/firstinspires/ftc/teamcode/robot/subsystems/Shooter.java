@@ -74,16 +74,13 @@ public class Shooter implements Subsystem {
         }
 
         //bang bang
-        double power;
+        double power = 0;
         if (ShooterConstants.targetRPM <= 0) {
             power = 0;
-        } else if (getRPM() < ShooterConstants.targetRPM) {
+        } else if (getRPM() <= ShooterConstants.targetRPM) {
             power = 1;
-        } else if (getRPM() > ShooterConstants.targetRPM + ShooterConstants.brakeAboveRpm) {
-            power = -ShooterConstants.brakePower;
-        } else {
-            double hold = ShooterConstants.kF * ShooterConstants.targetRPM / ShooterConstants.maxRPM;
-            power = Range.clip(hold * RobotConstants.nominalVoltage / RobotConstants.voltage, 0, 1);
+        } else{
+            power = 0;
         }
         Writes.power(shooterMotors, power);
         if (state != ShooterState.DISABLED) {
