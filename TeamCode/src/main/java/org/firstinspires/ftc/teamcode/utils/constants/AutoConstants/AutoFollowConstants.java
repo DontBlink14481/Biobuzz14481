@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Config
 public class AutoFollowConstants {
-    public static long pathTimeoutMs = 2000, longPathTimeoutMs = 100000, cornerTimeoutMs = 2000;
+    public static long pathTimeoutMs = 2000, longPathTimeoutMs = 100000, cornerTimeoutMs = 1500;
     public static long flowerIntakeMs = 1250;
     public static long shotWaitMs = 0, firstShotWaitMs = 2000;
     public static double longPathBrakeAggression = 0.8;

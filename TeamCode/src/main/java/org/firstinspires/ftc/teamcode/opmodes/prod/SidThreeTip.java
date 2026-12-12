@@ -54,6 +54,8 @@ public class SidThreeTip extends OpMode {
     public static long parkThresholdMs = 2500;
     public static long tipThresholdMs = 5500;
 
+
+
     @Override
     public void init() {
         MyTelem.init(telemetry);
@@ -129,7 +131,7 @@ public class SidThreeTip extends OpMode {
                             .until(0.05, Interpolator.constant(point1.pose()))
                             .until(0.25, Interpolator.linear(point1.pose(), point2.pose()))
                             .until(1, Interpolator.constant(point2.pose().heading())))
-                    .with(longerPathBraking());
+                    .with(longPathBraking());
         }
 
         public static Path path3() {
@@ -202,17 +204,17 @@ public class SidThreeTip extends OpMode {
                 ShootCommand.andIntake(robot, shotCount),
                 new FollowCommand(robot, Paths.line(Robot.pose, point1.pose()).constant(point1.pose()), cornerTimeoutMs),
                 new FollowCommand(robot, Sid.path2(), longPathTimeoutMs).withFlowerOn(),
-                new WaitCommand(500),
+//                new WaitCommand(500),
 //                new ParallelCommandGroup(
-                new ShootCommand(robot, shotCount),
+                ShootCommand.andIntake(robot, shotCount),
 //                new WaitCommand(500),
                 new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
-                ShootCommand.andIntake(robot, shotCount),
+                ShootCommand.andIntake(robot, shotCount+1),
 //                        new FlowerCommand(robot, Flower.FlowerState.ON)
 //                ),
 //                new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
 //                ShootCommand.andIntake(robot, shotCount),
-                new FollowCommand(robot, Sid.path4(), longPathTimeoutMs).withFlowerOff(),
+                new FollowCommand(robot, Sid.path4(), 4000).withFlowerOff(),
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
                                 new WaitCommand(500),
@@ -241,7 +243,7 @@ public class SidThreeTip extends OpMode {
                         new FollowCommand(robot, Sid.park(), longPathTimeoutMs).withFlowerOff()
                     ),
                     new FollowCommand(robot, Paths.line(Robot.pose, point10.pose()).linear(Robot.pose, point10.pose()), parkThresholdMs).withFlowerOff(),
-                    () -> (checkSecondTip() && (tipThresholdMs) > timer.getRemaining())
+                    () -> (checkSecondTip() || (tipThresholdMs) < (1000 * timer.getRemaining()))
                 )
         ).withTimeout(30000 - parkThresholdMs)
         .andThen(
