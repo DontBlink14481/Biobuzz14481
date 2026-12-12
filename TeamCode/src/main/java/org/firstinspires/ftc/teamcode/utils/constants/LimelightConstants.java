@@ -8,4 +8,6 @@ public class LimelightConstants {
     public static boolean manualPipeline = false;
     public static int pipeline = 0;
     public static double staleMs = 500;
+
+    public static int tagThreshold = 2;
 }

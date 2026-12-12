@@ -37,7 +37,7 @@ public class Limelight implements Subsystem {
         if (limelight.pipelineSwitch(wanted)) pipeline = wanted;
 
         LLResult result = limelight.getLatestResult();
-        if (result == null || !result.isValid() || result.getFiducialResults().isEmpty()) return;
+        if (result == null || !result.isValid() || result.getFiducialResults().size() < LimelightConstants.tagThreshold) return;
 
         hives[Robot.alliance.ordinal()].up = Robot.goal;
         hives[Robot.alliance.ordinal()].timer.restart();
