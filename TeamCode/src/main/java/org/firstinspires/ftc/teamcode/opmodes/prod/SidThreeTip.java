@@ -7,6 +7,7 @@ import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.SidPo
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.api.Paths;
+import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -14,9 +15,12 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
+import com.seattlesolvers.solverslib.command.DeferredCommand;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 
@@ -34,7 +38,11 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
+import org.firstinspires.ftc.teamcode.utils.constants.LimelightConstants;
+import org.firstinspires.ftc.teamcode.utils.constants.DayOfMeetBooleans;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+
+import java.util.Collections;
 
 @Config
 @Autonomous(preselectTeleOp = "Zero2")
@@ -49,12 +57,12 @@ public class SidThreeTip extends OpMode {
 
     Command auto;
     public static int shotCount = 4;
-    boolean tipped;
+    boolean tipped = false;
+    boolean finished = false;
+    boolean parking = false;
 
-    public static long parkThresholdMs = 2500;
-    public static long tipThresholdMs = 5500;
-
-
+    public static long parkThresholdMs = 3000;
+    public static double parkInPerSec = 40;
 
     @Override
     public void init() {
@@ -62,6 +70,8 @@ public class SidThreeTip extends OpMode {
 
         auto = null;
         tipped = false;
+        finished = false;
+        parking = false;
         timer = new TimerEx(30);
         robot = new Robot(hardwareMap);
         robot.follower.setPose(start.pose());
@@ -108,6 +118,10 @@ public class SidThreeTip extends OpMode {
 
     @Override
     public void loop() {
+        if (!RobotStates.followerStopped && DayOfMeetBooleans.stopBeforeEnd && timer.getRemaining() * 1000 <= stopBeforeEndMs) {
+            RobotStates.followerStopped = true;
+            robot.follower.stop();
+        }
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
         MyTelem.addData("TIME LEFT", timer.getRemaining());
@@ -186,15 +200,34 @@ public class SidThreeTip extends OpMode {
         }
 
         public static Path park() {
-            return Paths.path(path9(), path10()).tangent();
+            return Paths.path(path9(), path10()).tangent().with(longPathBraking());
         }
     }
 
     boolean checkSecondTip() {
-        if (!robot.limelight.exists()) return true;
+        if (!robot.limelight.exists()) return false;
 
-        tipped = robot.limelight.isDown();
+        tipped = !robot.limelight.isUp();
         return tipped;
+    }
+
+    Command lookAtHive() {
+        return new SequentialCommandGroup(
+                new InstantCommand(robot.limelight::clear),
+                new WaitUntilCommand(() -> !robot.limelight.exists() || robot.limelight.isUp()).withTimeout(LimelightConstants.checkWaitMs)
+        );
+    }
+
+    boolean pastCutoff() {
+        if (parking && DayOfMeetBooleans.noCutoffWhileParking) return false;
+        return timer.getRemaining() * 1000 <= parkThresholdMs;
+    }
+
+    Command parkFromHere() {
+        Pose here = Robot.pose;
+        double parkMs = Math.hypot(point10.x - here.x(), point10.y - here.y()) / parkInPerSec * 1000;
+        if (finished || parkMs > timer.getRemaining() * 1000 - stopBeforeEndMs) return new InstantCommand();
+        return new FollowCommand(robot, Paths.line(here, point10.pose()).linear(here, point10.pose()), parkThresholdMs).withFlowerOff();
     }
 
     Command buildAuto() {
@@ -203,7 +236,7 @@ public class SidThreeTip extends OpMode {
                 new WaitCommand(firstShotWaitMs),
                 ShootCommand.andIntake(robot, shotCount),
                 new FollowCommand(robot, Paths.line(Robot.pose, point1.pose()).constant(point1.pose()), cornerTimeoutMs),
-                new FollowCommand(robot, Sid.path2(), longPathTimeoutMs).withFlowerOn(),
+                new FollowCommand(robot, Sid.path2(), longPathTimeoutMs).stillShot().withFlowerOn(),
 //                new WaitCommand(500),
 //                new ParallelCommandGroup(
                 ShootCommand.andIntake(robot, shotCount),
@@ -220,35 +253,32 @@ public class SidThreeTip extends OpMode {
                                 new WaitCommand(500),
                                 new IntakeCommand(robot, Intake.IntakeState.OFF)
                         ),
-                        new FollowCommand(robot, Sid.path5(), longPathTimeoutMs).withFlowerOn()
+                        new FollowCommand(robot, Sid.path5(), longPathTimeoutMs).stillShot().withFlowerOn()
                 ),
-                new ConditionalCommand(
-                        new SequentialCommandGroup(
-                                new FollowCommand(robot, Sid.path6(), longPathTimeoutMs),
-                                new ShootCommand(robot, shotCount),
-                                new FollowCommand(robot, Sid.path7(), pathTimeoutMs).withFlowerOn()
-                        ),
-                        new SequentialCommandGroup(
+//                lookAtHive(),
+//                new ConditionalCommand(
+//                        new SequentialCommandGroup(
+//                                new FollowCommand(robot, Sid.path6(), longPathTimeoutMs).stillShot(),
+//                                new ShootCommand(robot, shotCount),
+//                                new FollowCommand(robot, Sid.path7(), pathTimeoutMs).withFlowerOn()
+//                        ),
+//                        new SequentialCommandGroup(
                                 new WaitCommand(250),
-                                new ShootCommand(robot, shotCount),
-                                new FollowCommand(robot, Sid.alternatePath6And7(), longPathTimeoutMs).withFlowerOn()
-                        ),
-                        this::checkSecondTip
-                ),
+                                ShootCommand.andIntake(robot, shotCount),
+                                new FollowCommand(robot, Sid.alternatePath6And7(), longPathTimeoutMs).withFlowerOn(),
+//                        ),
+//                        this::checkSecondTip
+//                ),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
-                new FollowCommand(robot, Sid.path8(), longPathTimeoutMs),
-                new ConditionalCommand(
-                    new SequentialCommandGroup(
-                        new ShootCommand(robot, shotCount),
-                        new FollowCommand(robot, Sid.park(), longPathTimeoutMs).withFlowerOff()
-                    ),
-                    new FollowCommand(robot, Paths.line(Robot.pose, point10.pose()).linear(Robot.pose, point10.pose()), parkThresholdMs).withFlowerOff(),
-                    () -> (!checkSecondTip())
-                )
-        ).withTimeout(30000 - parkThresholdMs)
+                new FollowCommand(robot, Sid.path8(), longPathTimeoutMs).stillShot(),
+//                lookAtHive(),
+                ShootCommand.andIntake(robot, shotCount),
+                    new FollowCommand(robot, Sid.park(), longPathTimeoutMs).withFlowerOff().beforeStarting(() -> parking = true),
+                new InstantCommand(() -> finished = true)
+        ).interruptOn(this::pastCutoff)
         .andThen(
                 new SequentialCommandGroup(
-                        new FollowCommand(robot, Paths.line(Robot.pose, point10.pose()).linear(Robot.pose, point10.pose()), parkThresholdMs).withFlowerOff()
+                        new DeferredCommand(this::parkFromHere, Collections.singletonList(robot.blocker))
 //                        new FollowCommand(robot, Sid.path10(), parkThresholdMs)
                 )
         );

@@ -18,6 +18,7 @@ public class RobotStates {
     public static Intake.IntakeState intakeState;
     public static Blocker.BlockerState blockerState;
     public static Flower.FlowerState flowerState;
+    public static boolean followerStopped;
 
     static {
         reset();
@@ -30,5 +31,6 @@ public class RobotStates {
         intakeState = Intake.IntakeState.OFF;
         blockerState = Blocker.BlockerState.BLOCKED;
         flowerState = Flower.FlowerState.OFF;
+        followerStopped = false;
     }
 }

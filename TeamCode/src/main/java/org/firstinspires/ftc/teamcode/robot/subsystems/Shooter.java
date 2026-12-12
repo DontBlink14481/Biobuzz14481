@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.robot.calculations.CalculationResult;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.DayOfMeetBooleans;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
 import java.util.Objects;
@@ -119,7 +120,9 @@ public class Shooter implements Subsystem {
     }
 
     public boolean atRPM() {
-        return ShooterConstants.targetRPM > 0 && Math.abs(ShooterConstants.targetRPM - getRPM()) < ShooterConstants.rpmTolerance;
+        double error = getRPM() - ShooterConstants.targetRPM;
+        double upper = DayOfMeetBooleans.shooterUpperTolerance ? ShooterConstants.rpmOverTolerance : ShooterConstants.rpmTolerance;
+        return ShooterConstants.targetRPM > 0 && error > -ShooterConstants.rpmTolerance && error < upper;
     }
 
     public void setHoodPos(double pos) {

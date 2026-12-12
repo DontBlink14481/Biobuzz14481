@@ -28,8 +28,9 @@ public class LimelightHiveTags extends LinearOpMode {
 
             MyTelem.addData("Pipeline", robot.limelight.limelight.getStatus().getPipelineIndex());
             MyTelem.addData("Alliance", Robot.alliance);
-            MyTelem.addData("Hive", robot.limelight.hives[Robot.alliance.ordinal()].down);
+            MyTelem.addData("Hive", robot.limelight.hives[Robot.alliance.ordinal()].up);
             MyTelem.addData("Ms Since Last Seen", robot.limelight.hives[Robot.alliance.ordinal()].lastSeenMs());
+            MyTelem.addData("Tags", robot.limelight.limelight.getLatestResult().getFiducialResults().size());
             MyTelem.update();
         }
         robot.stop();

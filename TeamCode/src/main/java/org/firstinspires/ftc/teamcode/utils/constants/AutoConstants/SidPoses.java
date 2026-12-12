@@ -12,11 +12,11 @@ public class SidPoses {
 
     public static DashPose point1 = new DashPose(5, 6.25, 180);
 
-    public static DashPose point2 = new DashPose(46, 124, 90);
+    public static DashPose point2 = new DashPose(46, 125.5, 90);
     public static DashPose point2Control1 = new DashPose(24, 6.75);
     public static DashPose point2Control2 = new DashPose(42, 116);
 
-    public static DashPose point3 = new DashPose(46, 131, 90);
+    public static DashPose point3 = new DashPose(46, 129, 90);
 
     public static DashPose point4 = new DashPose(6.5, 100, -90);
     public static DashPose point4Control1 = new DashPose(46, 116);
@@ -33,5 +33,5 @@ public class SidPoses {
 
     public static DashPose returnShot = new DashPose(38, 14, 90);
     public static DashPose point8 = new DashPose(8, 64, 90);
-    public static DashPose point10 = new DashPose(8, 90, 90);
+    public static DashPose point10 = new DashPose(12, 96, 90);
 }

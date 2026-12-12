@@ -21,10 +21,9 @@ public class Limelight implements Subsystem {
     public Hive[] hives = new Hive[] {new Hive(), new Hive()};
 
     public Limelight(HardwareMap hardwareMap) {
-        limelight = hardwareMap.tryGet(Limelight3A.class, HardwareConstants.limelight);
+        limelight = null;
         if (limelight == null) return;
-        pipeline = Robot.alliance.ordinal();
-        limelight.pipelineSwitch(pipeline);
+        if (limelight.pipelineSwitch(Robot.alliance.ordinal())) pipeline = Robot.alliance.ordinal();
         limelight.start();
     }
 
@@ -34,12 +33,11 @@ public class Limelight implements Subsystem {
 
         int wanted = LimelightConstants.manualPipeline ? LimelightConstants.pipeline : Robot.alliance.ordinal();
         if (wanted != pipeline && limelight.pipelineSwitch(wanted)) pipeline = wanted;
-        if (limelight.pipelineSwitch(wanted)) pipeline = wanted;
 
         LLResult result = limelight.getLatestResult();
-        if (result == null || !result.isValid() || result.getFiducialResults().size() > LimelightConstants.tagThreshold) return;
+        if (result == null || !result.isValid() || result.getFiducialResults().size() < LimelightConstants.tagThreshold) return;
 
-        hives[Robot.alliance.ordinal()].down = Robot.goal;
+        hives[Robot.alliance.ordinal()].up = Robot.goal;
         hives[Robot.alliance.ordinal()].timer.restart();
     }
 
@@ -47,8 +45,12 @@ public class Limelight implements Subsystem {
         return limelight != null;
     }
 
-    public boolean isDown() {
+    public boolean isUp() {
         return hives[Robot.alliance.ordinal()].lastSeenMs() < LimelightConstants.staleMs;
+    }
+
+    public void clear() {
+        hives[Robot.alliance.ordinal()].timer.pause();
     }
 
     public void stop() {
@@ -56,7 +58,7 @@ public class Limelight implements Subsystem {
     }
 
     public static class Hive {
-        public Goal down;
+        public Goal up;
         private final TimerEx timer = new TimerEx(TimeUnit.MILLISECONDS);
 
         public double lastSeenMs() {

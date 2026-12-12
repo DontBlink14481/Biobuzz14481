@@ -11,12 +11,11 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
-import org.firstinspires.ftc.teamcode.opmodes.prod.PartnerThreeTip.PartnerFirst;
+import org.firstinspires.ftc.teamcode.opmodes.prod.PartnerThreeTip.Partner;
 import org.firstinspires.ftc.teamcode.opmodes.prod.SidThreeTip.Sid;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
-import org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.PartnerFirstPoses;
 
 @Autonomous
 public class PartnerPathTester extends OpMode {
@@ -67,18 +66,20 @@ public class PartnerPathTester extends OpMode {
     }
 
     Pose startingPose() {
-        return PartnerFirstPoses.start.pose();
+        return Partner.startPose();
     }
 
     Command buildAuto() {
         return new SequentialCommandGroup(
-                follow(PartnerFirst.path1()),
-                follow(PartnerFirst.path2()),
-                follow(PartnerFirst.path3()),
+                follow(Partner.path1()),
+                follow(Sid.path3()),
+                follow(Sid.path4()),
+                follow(Sid.path5()),
                 follow(Sid.path6()),
                 follow(Sid.path7()),
                 follow(Sid.path8()),
-                follow(Sid.path9())
+                follow(Sid.path9()),
+                follow(Sid.path10())
         );
     }
 }
