@@ -243,7 +243,7 @@ public class SidThreeTip extends OpMode {
                         new FollowCommand(robot, Sid.park(), longPathTimeoutMs).withFlowerOff()
                     ),
                     new FollowCommand(robot, Paths.line(Robot.pose, point10.pose()).linear(Robot.pose, point10.pose()), parkThresholdMs).withFlowerOff(),
-                    () -> (checkSecondTip() || (tipThresholdMs) < (1000 * timer.getRemaining()))
+                    () -> (!checkSecondTip())
                 )
         ).withTimeout(30000 - parkThresholdMs)
         .andThen(
