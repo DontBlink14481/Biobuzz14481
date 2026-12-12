@@ -50,6 +50,13 @@ public class ShootCommand extends SequentialCommandGroup {
         addRequirements(robot.intake, robot.blocker);
     }
 
+    public static SequentialCommandGroup andIntake(Robot robot, int count) {
+        return new SequentialCommandGroup(
+                new ShootCommand(robot, count),
+                new IntakeCommand(robot, Intake.IntakeState.IN)
+        );
+    }
+
     public Command afterDelay(long waitMs) {
         return new SequentialCommandGroup(
                 new WaitCommand(waitMs),

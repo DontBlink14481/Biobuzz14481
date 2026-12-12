@@ -96,7 +96,7 @@ public class SidPathTester extends OpMode {
         return new SequentialCommandGroup(
                 follow(Sid.path1()),
                 follow(Sid.path2()),
-                follow(Sid.path3()),
+//                follow(Sid.path3()),
                 follow(Sid.path4()),
                 follow(Sid.path5()),
                 new ConditionalCommand(

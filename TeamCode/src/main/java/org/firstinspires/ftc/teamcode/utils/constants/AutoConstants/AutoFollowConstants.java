@@ -11,8 +11,13 @@ public class AutoFollowConstants {
     public static long flowerIntakeMs = 1250;
     public static long shotWaitMs = 0, firstShotWaitMs = 2000;
     public static double longPathBrakeAggression = 0.8;
+    public static double longerPathBrakeAggression = 0.6;
 
     public static Modifier longPathBraking() {
         return Constants.foresightConfig.brakeAggression.at(longPathBrakeAggression);
+    }
+
+    public static Modifier longerPathBraking() {
+        return Constants.foresightConfig.brakeAggression.at(longerPathBrakeAggression);
     }
 }

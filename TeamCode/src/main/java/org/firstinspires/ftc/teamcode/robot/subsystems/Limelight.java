@@ -15,8 +15,8 @@ import java.util.concurrent.TimeUnit;
 
 public class Limelight implements Subsystem {
 
-    private final Limelight3A limelight;
-    private int pipeline = -1;
+    public final Limelight3A limelight;
+    public int pipeline = -1;
 
     public Hive[] hives = new Hive[] {new Hive(), new Hive()};
 
@@ -37,9 +37,9 @@ public class Limelight implements Subsystem {
         if (limelight.pipelineSwitch(wanted)) pipeline = wanted;
 
         LLResult result = limelight.getLatestResult();
-        if (result == null || !result.isValid() || result.getFiducialResults().size() < LimelightConstants.tagThreshold) return;
+        if (result == null || !result.isValid() || result.getFiducialResults().size() > LimelightConstants.tagThreshold) return;
 
-        hives[Robot.alliance.ordinal()].up = Robot.goal;
+        hives[Robot.alliance.ordinal()].down = Robot.goal;
         hives[Robot.alliance.ordinal()].timer.restart();
     }
 
@@ -47,7 +47,7 @@ public class Limelight implements Subsystem {
         return limelight != null;
     }
 
-    public boolean isUp() {
+    public boolean isDown() {
         return hives[Robot.alliance.ordinal()].lastSeenMs() < LimelightConstants.staleMs;
     }
 
@@ -56,7 +56,7 @@ public class Limelight implements Subsystem {
     }
 
     public static class Hive {
-        public Goal up;
+        public Goal down;
         private final TimerEx timer = new TimerEx(TimeUnit.MILLISECONDS);
 
         public double lastSeenMs() {
