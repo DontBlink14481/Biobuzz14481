@@ -51,8 +51,8 @@ public class SidThreeTip extends OpMode {
     public static int shotCount = 4;
     boolean tipped;
 
-    public static long parkThresholdMs = 2000;
-    public static long tipThresholdMs = 4500;
+    public static long parkThresholdMs = 2500;
+    public static long tipThresholdMs = 5500;
 
     @Override
     public void init() {
@@ -201,10 +201,9 @@ public class SidThreeTip extends OpMode {
                 new WaitCommand(firstShotWaitMs),
                 ShootCommand.andIntake(robot, shotCount),
                 new FollowCommand(robot, Paths.line(Robot.pose, point1.pose()).constant(point1.pose()), cornerTimeoutMs),
-                new FollowCommand(robot, Sid.path2(), longPathTimeoutMs),
+                new FollowCommand(robot, Sid.path2(), longPathTimeoutMs).withFlowerOn(),
                 new WaitCommand(500),
 //                new ParallelCommandGroup(
-                new FlowerCommand(robot, Flower.FlowerState.ON),
                 new ShootCommand(robot, shotCount),
 //                new WaitCommand(500),
                 new FollowCommand(robot, Sid.path3(), pathTimeoutMs),
@@ -235,7 +234,7 @@ public class SidThreeTip extends OpMode {
                         this::checkSecondTip
                 ),
                 new IntakeForTimeCommand(robot, flowerIntakeMs),
-                new FollowCommand(robot, Sid.path8(), pathTimeoutMs),
+                new FollowCommand(robot, Sid.path8(), longPathTimeoutMs),
                 new ConditionalCommand(
                     new SequentialCommandGroup(
                         new ShootCommand(robot, shotCount),
