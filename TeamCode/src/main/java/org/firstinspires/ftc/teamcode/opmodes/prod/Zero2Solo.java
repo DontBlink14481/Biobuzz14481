@@ -1,0 +1,164 @@
+package org.firstinspires.ftc.teamcode.opmodes.prod;
+
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
+import org.firstinspires.ftc.teamcode.utils.Writes;
+import com.acmerobotics.dashboard.config.Config;
+import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.PerpetualCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.command.button.Trigger;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import com.skeletonarmy.marrow.TimerEx;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.Robot;
+import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.ShooterCommand;
+import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
+import org.firstinspires.ftc.teamcode.utils.MyTelem;
+import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
+import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
+
+@Config
+@TeleOp
+public class Zero2Solo extends LinearOpMode {
+    private boolean manualHood = false;
+
+    @Override
+    public void runOpMode() {
+        MyTelem.init(telemetry);
+        TimerEx timer = new TimerEx(120);
+        Pose startPose = Robot.pose;
+        Robot robot = new Robot(hardwareMap, true);
+        boolean holding = false, justReleased = false;
+
+        DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
+        DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
+        DcMotorEx rf = hardwareMap.get(DcMotorEx.class, HardwareConstants.rf);
+        DcMotorEx rb = hardwareMap.get(DcMotorEx.class, HardwareConstants.rb);
+
+        lf.setDirection(DcMotorSimple.Direction.REVERSE);
+        lb.setDirection(DcMotorSimple.Direction.REVERSE);
+        rf.setDirection(DcMotorSimple.Direction.FORWARD);
+        rb.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        for (DcMotorEx motor : new DcMotorEx[]{lf, lb, rf, rb})
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        GamepadEx driver = new GamepadEx(gamepad1);
+
+        RobotStates.shooterState = Shooter.ShooterState.AUTO;
+        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CENTER : Turret.TurretState.HOMING;
+        RobotStates.flowerState = Flower.FlowerState.OFF;
+
+        Constants.drivetrainConfig.manualBrakeMode.set(true);
+
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+                .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
+                .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+                .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
+                .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
+
+        new Trigger(() -> isStarted() && robot.turret.isHomed() && driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
+                .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
+                .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
+
+        driver.getGamepadButton(GamepadKeys.Button.CROSS)
+                .whenHeld(new ShootCommand(robot));
+
+
+        driver.getGamepadButton(GamepadKeys.Button.TRIANGLE)
+                .whenPressed(new InstantCommand(() -> manualHood = !manualHood));
+
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                .whenPressed(() -> Turret.turretOffset--);
+
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                .whenPressed(() -> Turret.turretOffset++);
+
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
+                .whenPressed(new ParallelCommandGroup(
+                        new FlowerCommand(robot, Flower.FlowerState.ON),
+                        new IntakeCommand(robot, Intake.IntakeState.IN)
+                ))
+                .whenReleased(new ParallelCommandGroup(
+                        new FlowerCommand(robot, Flower.FlowerState.OFF),
+                        new IntakeCommand(robot, Intake.IntakeState.OFF)
+                ));
+        driver.getGamepadButton(GamepadKeys.Button.SQUARE)
+                .whenPressed(() -> robot.follower.setPose( new Pose(5.39, 11.82, Math.toRadians(270))));
+
+        AllianceSelection allianceSelection = new AllianceSelection(this);
+        while (opModeInInit()) {
+            allianceSelection.update();
+            MyTelem.addData("Alliance", Robot.alliance);
+            MyTelem.update();
+        }
+
+        waitForStart();
+        robot.follower.setPose(startPose);
+        MyTelem.intervalMs = 100;
+        timer.start();
+        while (opModeIsActive()) {
+            boolean hold = gamepad1.circle;
+            if (hold && !holding) robot.follower.hold(robot.follower.pose());
+            if (!hold && holding) robot.follower.stop();
+            if (justReleased) Writes.clear();
+
+            justReleased = !hold && holding;
+            holding = hold;
+
+            if (!holding) {
+                double y = (-gamepad1.left_stick_y), x = (gamepad1.left_stick_x) * 1.1, rx = (gamepad1.right_stick_x);
+
+                double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+
+                Writes.power(lf, (y + x + rx) / denominator);
+                Writes.power(lb, (y - x + rx) / denominator);
+                Writes.power(rf, (y - x - rx) / denominator);
+                Writes.power(rb, (y + x - rx) / denominator);
+            }
+
+            MyTelem.addData("loop ms", Robot.loopMs);
+            MyTelem.addData("pose", Robot.pose);
+            MyTelem.addData("holding", holding);
+            MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
+            MyTelem.addData("rpm", robot.shooter.getRPM());
+            MyTelem.addData("at rpm", robot.shooter.atRPM());
+            MyTelem.addData("turret homed", robot.turret.isHomed());
+            MyTelem.addData("turret ticks", robot.turret.getTicks());
+            MyTelem.addData("turret target", Math.toDegrees(robot.turret.getTargetAngle()));
+            MyTelem.addData("turret angle", Math.toDegrees(robot.turret.getAngle()));
+            MyTelem.addData("turret power", robot.turret.getPower());
+            MyTelem.addData("aim pose", Robot.getAimPose());
+            MyTelem.addData("turret pose", robot.turret.pose);
+            robot.update();
+            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed())
+                RobotStates.turretState = Turret.TurretState.CENTER;
+        }
+
+        Turret.turretOffset = 0;
+        robot.stop();
+    }
+}
