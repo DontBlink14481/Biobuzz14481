@@ -1,9 +1,7 @@
-package org.firstinspires.ftc.teamcode.opmodes.prod;
+package org.firstinspires.ftc.teamcode.opmodes.prod.auto;
 
-import static org.firstinspires.ftc.teamcode.robot.subsystems.Shooter.ShooterState.AUTO;
-import static org.firstinspires.ftc.teamcode.robot.subsystems.Shooter.ShooterState.RESTING;
-import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.AutoFollowConstants.*;
-import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.SidPoses.*;
+import static org.firstinspires.ftc.teamcode.utils.constants.auto.AutoFollowConstants.*;
+import static org.firstinspires.ftc.teamcode.utils.constants.auto.SidPoses.*;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.api.Paths;
@@ -12,9 +10,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.Command;
-import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.DeferredCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
@@ -28,9 +24,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.ShooterCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;

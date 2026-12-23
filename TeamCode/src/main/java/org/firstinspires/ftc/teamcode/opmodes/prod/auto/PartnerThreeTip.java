@@ -1,10 +1,10 @@
-package org.firstinspires.ftc.teamcode.opmodes.prod;
+package org.firstinspires.ftc.teamcode.opmodes.prod.auto;
 
-import static org.firstinspires.ftc.teamcode.opmodes.prod.SidThreeTip.parkInPerSec;
-import static org.firstinspires.ftc.teamcode.opmodes.prod.SidThreeTip.parkThresholdMs;
-import static org.firstinspires.ftc.teamcode.opmodes.prod.SidThreeTip.shotCount;
-import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.AutoFollowConstants.*;
-import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.SidPoses.*;
+import static org.firstinspires.ftc.teamcode.opmodes.prod.auto.SidThreeTip.parkInPerSec;
+import static org.firstinspires.ftc.teamcode.opmodes.prod.auto.SidThreeTip.parkThresholdMs;
+import static org.firstinspires.ftc.teamcode.opmodes.prod.auto.SidThreeTip.shotCount;
+import static org.firstinspires.ftc.teamcode.utils.constants.auto.AutoFollowConstants.*;
+import static org.firstinspires.ftc.teamcode.utils.constants.auto.SidPoses.*;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.api.Paths;
@@ -24,7 +24,7 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.skeletonarmy.marrow.TimerEx;
 import com.skeletonarmy.marrow.prompts.Prompter;
 
-import org.firstinspires.ftc.teamcode.opmodes.prod.SidThreeTip.Sid;
+import org.firstinspires.ftc.teamcode.opmodes.prod.auto.SidThreeTip.Sid;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.FollowCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
@@ -37,7 +37,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
-import org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.SidPoses;
+import org.firstinspires.ftc.teamcode.utils.constants.auto.SidPoses;
 import org.firstinspires.ftc.teamcode.utils.constants.DayOfMeetBooleans;
 import org.firstinspires.ftc.teamcode.utils.constants.LimelightConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;

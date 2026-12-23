@@ -1,7 +1,7 @@
-package org.firstinspires.ftc.teamcode.opmodes.prod;
+package org.firstinspires.ftc.teamcode.opmodes.prod.auto;
 
-import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.AutoFollowConstants.*;
-import static org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.HumanPoses.*;
+import static org.firstinspires.ftc.teamcode.utils.constants.auto.AutoFollowConstants.*;
+import static org.firstinspires.ftc.teamcode.utils.constants.auto.HumanPoses.*;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.api.Paths;

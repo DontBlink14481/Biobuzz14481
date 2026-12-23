@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.utils.constants.AutoConstants;
+package org.firstinspires.ftc.teamcode.utils.constants.auto;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.algorithm.ForesightConfig;

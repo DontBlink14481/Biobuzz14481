@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.prod;
+package org.firstinspires.ftc.teamcode.opmodes.prod.tele;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
@@ -15,7 +15,7 @@ import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.TimerEx;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
@@ -35,11 +35,10 @@ import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
-import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 
 @Config
 @TeleOp
-public class SrikarTele extends LinearOpMode {
+public class Zero2Field extends LinearOpMode {
     public static double parkTime = 5;
     private boolean manualHood = false;
     public static double driveExpo = 2, turnExpo = 3;
@@ -64,9 +63,8 @@ public class SrikarTele extends LinearOpMode {
         TimerEx timer = new TimerEx(120);
         ElapsedTime brakeTimer = new ElapsedTime();
         Pose startPose = Robot.pose;
-        Robot robot = new Robot(hardwareMap);
-        Robot.pose = RobotConstants.startPose.pose();
-        robot.follower.setPose(RobotConstants.startPose.pose());
+        Robot robot = new Robot(hardwareMap, false);
+
         DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
         DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
         DcMotorEx rf = hardwareMap.get(DcMotorEx.class, HardwareConstants.rf);
@@ -84,12 +82,8 @@ public class SrikarTele extends LinearOpMode {
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
-        if (NewTurretStuffConstants.noLimit) {
-            robot.turret.zeroForward();
-            RobotStates.turretState = Turret.TurretState.CONTINUOUS;
-        } else {
-            RobotStates.turretState = Turret.TurretState.HOMING;
-        }
+        if (NewTurretStuffConstants.noLimit) robot.turret.zeroForward();
+        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
 
         operator.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(
                 new SequentialCommandGroup(
@@ -139,19 +133,12 @@ public class SrikarTele extends LinearOpMode {
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(() -> robot.follower.setPose(RobotConstants.startPose.pose()));
+                .whenPressed(() -> robot.follower.setPose(new Pose(Robot.pose.x(), Robot.pose.y(), Math.PI/2)));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while(opModeInInit()) {
             allianceSelection.update();
-
-            robot.clearBulkCache();
-            robot.updatePose();
-            robot.turret.periodic();
-            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.CONTINUOUS;
-
             MyTelem.addData("Alliance", Robot.alliance);
-            MyTelem.addData("Turret homed", robot.turret.isHomed());
             MyTelem.update();
         }
 

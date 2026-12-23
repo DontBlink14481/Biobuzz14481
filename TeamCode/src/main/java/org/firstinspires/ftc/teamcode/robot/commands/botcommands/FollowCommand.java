@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCo
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
-import org.firstinspires.ftc.teamcode.utils.constants.AutoConstants.AutoFollowConstants;
+import org.firstinspires.ftc.teamcode.utils.constants.auto.AutoFollowConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.DayOfMeetBooleans;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 

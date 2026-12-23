@@ -1,8 +1,6 @@
-package org.firstinspires.ftc.teamcode.opmodes.prod;
+package org.firstinspires.ftc.teamcode.opmodes.prod.tele;
 
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
-import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.utils.Writes;
 import com.acmerobotics.dashboard.config.Config;
@@ -12,24 +10,17 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.PerpetualCommand;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.TimerEx;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
-import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.ShooterCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.TurretCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
@@ -41,7 +32,7 @@ import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
 @Config
 @TeleOp
-public class Zero2 extends LinearOpMode {
+public class Zero2Solo extends LinearOpMode {
     private boolean manualHood = false;
 
     @Override
@@ -66,7 +57,6 @@ public class Zero2 extends LinearOpMode {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         GamepadEx driver = new GamepadEx(gamepad1);
-        GamepadEx operator = new GamepadEx(gamepad2);
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CENTER : Turret.TurretState.HOMING;
@@ -74,30 +64,28 @@ public class Zero2 extends LinearOpMode {
 
         Constants.drivetrainConfig.manualBrakeMode.set(true);
 
-        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
-        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
-        new Trigger(() -> isStarted() && robot.turret.isHomed() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
+        new Trigger(() -> isStarted() && robot.turret.isHomed() && driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
                 .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
                 .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
 
-//        new Trigger(() -> isStarted() && operator.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.5)
-
-        operator.getGamepadButton(GamepadKeys.Button.CROSS)
+        driver.getGamepadButton(GamepadKeys.Button.CROSS)
                 .whenHeld(new ShootCommand(robot));
 
 
-        operator.getGamepadButton(GamepadKeys.Button.TRIANGLE)
+        driver.getGamepadButton(GamepadKeys.Button.TRIANGLE)
                 .whenPressed(new InstantCommand(() -> manualHood = !manualHood));
 
-        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
                 .whenPressed(() -> Turret.turretOffset--);
 
-        operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                 .whenPressed(() -> Turret.turretOffset++);
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON)
@@ -109,7 +97,7 @@ public class Zero2 extends LinearOpMode {
                         new FlowerCommand(robot, Flower.FlowerState.OFF),
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+        driver.getGamepadButton(GamepadKeys.Button.SQUARE)
                 .whenPressed(() -> robot.follower.setPose( new Pose(5.39, 11.82, Math.toRadians(270))));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
