@@ -25,7 +25,7 @@ public class RobotTester extends OpMode {
     public void init() {
         MyTelem.init(telemetry);
         robot = new Robot(hardwareMap);
-        robot.follower.setPose(RobotConstants.startPose.pose());
+        robot.setPose(RobotConstants.startPose.pose());
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = Turret.TurretState.HOMING;

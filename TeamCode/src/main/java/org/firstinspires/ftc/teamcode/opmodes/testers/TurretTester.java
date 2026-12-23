@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.opmodes.testers;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.ShooterCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
@@ -26,7 +24,7 @@ public class TurretTester extends LinearOpMode {
         Robot robot = new Robot(hardwareMap);
         RobotStates.turretState = Turret.TurretState.OFF;
         robot.turret.periodic();
-        robot.follower.setPose(RobotConstants.centerPose.pose());
+        robot.setPose(RobotConstants.centerPose.pose());
         new ShooterCommand(robot, Shooter.ShooterState.OFF).schedule();
 
         waitForStart();

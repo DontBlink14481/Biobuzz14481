@@ -5,7 +5,6 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.BlockerCommand;
@@ -27,7 +26,7 @@ public class FollowCommand extends SequentialCommandGroup {
                 new BlockerCommand(robot, Blocker.BlockerState.BLOCKED),
                 new ConditionalCommand(
                         new InstantCommand(),
-                        new FollowPathCommand(robot.follower, path).withTimeout(timeoutMs),
+                        robot.drive.followPathCommand(path).withTimeout(timeoutMs),
                         () -> DayOfMeetBooleans.blockPathsAfterStop && RobotStates.followerStopped
                 )
         );

@@ -12,7 +12,7 @@ public class ResetPose extends LinearOpMode {
     @Override
     public void runOpMode(){
         Robot robot = new Robot(hardwareMap);
-        robot.follower.setPose(RobotConstants.centerPose.pose());
+        robot.setPose(RobotConstants.centerPose.pose());
 
         waitForStart();
     }

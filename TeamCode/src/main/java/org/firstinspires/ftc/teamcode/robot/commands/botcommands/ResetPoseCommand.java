@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 
 public class ResetPoseCommand extends InstantCommand {
-    public ResetPoseCommand(Robot robot){
-        super(() -> robot.follower.setPose(RobotConstants.resetPose.pose()));
+    public ResetPoseCommand(Robot robot) {
+        super(() -> robot.setPose(RobotConstants.resetPose.pose()));
     }
 }

@@ -4,10 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -16,7 +12,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.TimerEx;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.IntakeForTimeCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
@@ -30,8 +25,6 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
-import org.firstinspires.ftc.teamcode.utils.Writes;
-import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
@@ -61,25 +54,11 @@ public class Zero2Field extends LinearOpMode {
     public void runOpMode() {
         MyTelem.init(telemetry);
         TimerEx timer = new TimerEx(120);
-        ElapsedTime brakeTimer = new ElapsedTime();
-        Pose startPose = Robot.pose;
-        Robot robot = new Robot(hardwareMap, false);
-
-        DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
-        DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
-        DcMotorEx rf = hardwareMap.get(DcMotorEx.class, HardwareConstants.rf);
-        DcMotorEx rb = hardwareMap.get(DcMotorEx.class, HardwareConstants.rb);
-
-        lf.setDirection(DcMotorSimple.Direction.REVERSE);
-        lb.setDirection(DcMotorSimple.Direction.REVERSE);
-        rf.setDirection(DcMotorSimple.Direction.FORWARD);
-        rb.setDirection(DcMotorSimple.Direction.FORWARD);
-        for (DcMotorEx motor : new DcMotorEx[]{lf, lb, rf, rb}) motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Robot robot = new Robot(hardwareMap);
+        robot.drive.initManual();
 
         GamepadEx driver = new GamepadEx(gamepad1);
         GamepadEx operator=new GamepadEx(gamepad2);
-
-        Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
         if (NewTurretStuffConstants.noLimit) robot.turret.zeroForward();
@@ -133,7 +112,7 @@ public class Zero2Field extends LinearOpMode {
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whenPressed(() -> robot.follower.setPose(new Pose(Robot.pose.x(), Robot.pose.y(), Math.PI/2)));
+                .whenPressed(() -> robot.setPose(new Pose(Robot.pose.x(), Robot.pose.y(), Math.PI/2)));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while(opModeInInit()) {
@@ -143,22 +122,11 @@ public class Zero2Field extends LinearOpMode {
         }
 
         waitForStart();
-//        robot.follower.setPose(startPose);
         MyTelem.intervalMs = 100;
         timer.start();
         while(opModeIsActive()) {
-            double y = deadzone(-gamepad1.left_stick_y), x = deadzone(gamepad1.left_stick_x), rx = deadzone(gamepad1.right_stick_x);
-
-            double heading = robot.follower.pose().heading();
-            double rotX = (x * Math.cos(-heading) - y * Math.sin(-heading)) * 1.1;
-            double rotY = x * Math.sin(-heading) + y * Math.cos(-heading);
-            double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
-
-            Writes.power(lf, (rotY + rotX + rx) / denominator);
-            Writes.power(lb, (rotY - rotX + rx) / denominator);
-            Writes.power(rf, (rotY - rotX - rx) / denominator);
-            Writes.power(rb, (rotY + rotX - rx) / denominator);
-
+            robot.drive.driveFieldCentric(deadzone(-gamepad1.left_stick_y),
+                    deadzone(gamepad1.left_stick_x), deadzone(gamepad1.right_stick_x));
 
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);

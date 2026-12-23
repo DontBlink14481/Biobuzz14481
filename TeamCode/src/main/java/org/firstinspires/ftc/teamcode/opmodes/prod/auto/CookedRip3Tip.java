@@ -36,7 +36,7 @@ import org.firstinspires.ftc.teamcode.utils.constants.LimelightConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.DayOfMeetBooleans;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
-import java.util.Collections;
+import java.util.Arrays;
 
 @Config
 @Autonomous(preselectTeleOp = "Zero2")
@@ -68,7 +68,7 @@ public class CookedRip3Tip extends OpMode {
         parking = false;
         timer = new TimerEx(30);
         robot = new Robot(hardwareMap);
-        robot.follower.setPose(start.pose());
+        robot.setPose(start.pose());
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.flowerState = Flower.FlowerState.OFF;
@@ -84,10 +84,10 @@ public class CookedRip3Tip extends OpMode {
     @Override
     public void init_loop() {
         allianceSelection.update();
-        if (auto == null && prompter.isCompleted()) auto = buildAuto();
-
         robot.clearBulkCache();
         robot.updatePose();
+        if (auto == null && prompter.isCompleted()) auto = buildAuto();
+
         robot.turret.periodic();
         if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
 
@@ -99,7 +99,11 @@ public class CookedRip3Tip extends OpMode {
 
     @Override
     public void start() {
-        if (auto == null) auto = buildAuto();
+        if (auto == null) {
+            robot.clearBulkCache();
+            robot.updatePose();
+            auto = buildAuto();
+        }
 
 //        new ParallelCommandGroup(
 
@@ -114,7 +118,7 @@ public class CookedRip3Tip extends OpMode {
     public void loop() {
         if (!RobotStates.followerStopped && DayOfMeetBooleans.stopBeforeEnd && timer.getRemaining() * 1000 <= stopBeforeEndMs) {
             RobotStates.followerStopped = true;
-            robot.follower.stop();
+            robot.drive.stop();
         }
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
@@ -273,7 +277,7 @@ public class CookedRip3Tip extends OpMode {
         ).interruptOn(this::pastCutoff)
                 .andThen(
                         new SequentialCommandGroup(
-                                new DeferredCommand(this::parkFromHere, Collections.singletonList(robot.blocker))
+                                new DeferredCommand(this::parkFromHere, Arrays.asList(robot.drive, robot.blocker, robot.flower))
 //                        new FollowCommand(robot, Sid.path10(), parkThresholdMs)
                         )
                 );

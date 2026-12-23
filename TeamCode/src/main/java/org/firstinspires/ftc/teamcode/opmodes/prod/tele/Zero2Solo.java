@@ -2,13 +2,9 @@ package org.firstinspires.ftc.teamcode.opmodes.prod.tele;
 
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.FlowerCommand;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
-import org.firstinspires.ftc.teamcode.utils.Writes;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
@@ -17,7 +13,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.skeletonarmy.marrow.TimerEx;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 import org.firstinspires.ftc.teamcode.robot.commands.botcommands.ShootCommand;
 import org.firstinspires.ftc.teamcode.robot.commands.subsystemcommands.IntakeCommand;
@@ -28,7 +23,6 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
-import org.firstinspires.ftc.teamcode.utils.constants.HardwareConstants;
 
 @Config
 @TeleOp
@@ -41,28 +35,13 @@ public class Zero2Solo extends LinearOpMode {
         TimerEx timer = new TimerEx(120);
         Pose startPose = Robot.pose;
         Robot robot = new Robot(hardwareMap, true);
-        boolean holding = false, justReleased = false;
-
-        DcMotorEx lf = hardwareMap.get(DcMotorEx.class, HardwareConstants.lf);
-        DcMotorEx lb = hardwareMap.get(DcMotorEx.class, HardwareConstants.lb);
-        DcMotorEx rf = hardwareMap.get(DcMotorEx.class, HardwareConstants.rf);
-        DcMotorEx rb = hardwareMap.get(DcMotorEx.class, HardwareConstants.rb);
-
-        lf.setDirection(DcMotorSimple.Direction.REVERSE);
-        lb.setDirection(DcMotorSimple.Direction.REVERSE);
-        rf.setDirection(DcMotorSimple.Direction.FORWARD);
-        rb.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        for (DcMotorEx motor : new DcMotorEx[]{lf, lb, rf, rb})
-            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        robot.drive.initManual();
 
         GamepadEx driver = new GamepadEx(gamepad1);
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CENTER : Turret.TurretState.HOMING;
         RobotStates.flowerState = Flower.FlowerState.OFF;
-
-        Constants.drivetrainConfig.manualBrakeMode.set(true);
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.IN))
@@ -98,7 +77,7 @@ public class Zero2Solo extends LinearOpMode {
                         new IntakeCommand(robot, Intake.IntakeState.OFF)
                 ));
         driver.getGamepadButton(GamepadKeys.Button.SQUARE)
-                .whenPressed(() -> robot.follower.setPose( new Pose(5.39, 11.82, Math.toRadians(270))));
+                .whenPressed(() -> robot.setPose(new Pose(5.39, 11.82, Math.toRadians(270))));
 
         AllianceSelection allianceSelection = new AllianceSelection(this);
         while (opModeInInit()) {
@@ -108,32 +87,16 @@ public class Zero2Solo extends LinearOpMode {
         }
 
         waitForStart();
-        robot.follower.setPose(startPose);
+        robot.setPose(startPose);
         MyTelem.intervalMs = 100;
         timer.start();
         while (opModeIsActive()) {
-            boolean hold = gamepad1.circle;
-            if (hold && !holding) robot.follower.hold(robot.follower.pose());
-            if (!hold && holding) robot.follower.stop();
-            if (justReleased) Writes.clear();
-
-            justReleased = !hold && holding;
-            holding = hold;
-
-            if (!holding) {
-                double y = (-gamepad1.left_stick_y), x = (gamepad1.left_stick_x) * 1.1, rx = (gamepad1.right_stick_x);
-
-                double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-
-                Writes.power(lf, (y + x + rx) / denominator);
-                Writes.power(lb, (y - x + rx) / denominator);
-                Writes.power(rf, (y - x - rx) / denominator);
-                Writes.power(rb, (y + x - rx) / denominator);
-            }
+            robot.drive.driveOrHold(-gamepad1.left_stick_y, gamepad1.left_stick_x,
+                    gamepad1.right_stick_x, gamepad1.circle);
 
             MyTelem.addData("loop ms", Robot.loopMs);
             MyTelem.addData("pose", Robot.pose);
-            MyTelem.addData("holding", holding);
+            MyTelem.addData("holding", robot.drive.isHolding());
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());

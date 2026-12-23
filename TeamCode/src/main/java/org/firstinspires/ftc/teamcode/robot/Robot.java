@@ -1,9 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -11,10 +9,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.skeletonarmy.marrow.zones.PolygonZone;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.calculations.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.robot.calculations.VelocityCalculator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Flower;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Limelight;
@@ -51,18 +49,14 @@ public class Robot {
     public static Alliance alliance = Alliance.RED;
     public static PolygonZone robotZone = new PolygonZone(RobotConstants.robotWidth, RobotConstants.robotLength);
 
-    public Follower follower;
-
-    private Velocity fieldVelocity = Velocity.zero();
-
     public List<LynxModule> hubs;
     public VoltageSensor voltageSensor;
 
-    private boolean driveStopped = false;
     private final ElapsedTime voltageTimer = new ElapsedTime();
     private final ElapsedTime loopTimer = new ElapsedTime();
     public static double loopMs = 0;
 
+    public final Drivetrain drive;
     public Intake intake;
     public Turret turret;
     public Shooter shooter;
@@ -79,8 +73,7 @@ public class Robot {
         CommandScheduler.getInstance().reset();
         RobotStates.reset();
 
-        if (useFollower) follower = Constants.create(hardwareMap);
-
+        drive = new Drivetrain(hardwareMap, useFollower);
         intake = new Intake(hardwareMap);
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
@@ -96,7 +89,7 @@ public class Robot {
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
         RobotConstants.voltage = voltageSensor.getVoltage();
 
-        CommandScheduler.getInstance().registerSubsystem(intake, turret, shooter, blocker, flower, limelight);
+        CommandScheduler.getInstance().registerSubsystem(drive, intake, turret, shooter, blocker, flower, limelight);
     }
 
     public void update() {
@@ -109,35 +102,22 @@ public class Robot {
             RobotConstants.voltage = voltageSensor.getVoltage();
         }
 
-        if (follower == null || RobotStates.pedroState == PedroState.ENABLED) {
-            updatePose();
-            driveStopped = false;
-        } else {
-            fieldVelocity = Velocity.zero();
-            if (!driveStopped) {
-                follower.drivetrain.stop();
-                driveStopped = true;
-            }
-        }
+        if (drive.shouldUpdatePose(RobotStates.pedroState)) updatePose();
         sendPose();
         updateGoal();
         turret.preparePose();
-        effectivePose = VelocityCalculator.update(this, fieldVelocity);
+        effectivePose = VelocityCalculator.update(this, drive.fieldVelocity());
 
         CommandScheduler.getInstance().run();
         if (MyTelem.telemetry != null) MyTelem.update();
     }
 
-    public void updatePose() {
-        if (follower == null) {
-            pose = RobotConstants.centerPose.pose();
-            fieldVelocity = Velocity.zero();
-        } else {
-            follower.update();
-            pose = follower.pose();
-            fieldVelocity = follower.velocity();
-        }
+    public void setPose(Pose newPose) {
+        drive.setPose(newPose);
+    }
 
+    public void updatePose() {
+        pose = drive.updatePose();
         robotZone.setPosition(pose.x(), pose.y());
         robotZone.setRotation(pose.heading());
     }

@@ -42,7 +42,7 @@ import org.firstinspires.ftc.teamcode.utils.constants.DayOfMeetBooleans;
 import org.firstinspires.ftc.teamcode.utils.constants.LimelightConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
-import java.util.Collections;
+import java.util.Arrays;
 
 @Config
 @Autonomous(preselectTeleOp = "Zero2")
@@ -77,7 +77,7 @@ public class PartnerThreeTip extends OpMode {
         nextTipCheckMs = 0;
         timer = new TimerEx(30);
         robot = new Robot(hardwareMap);
-        robot.follower.setPose(Partner.startPose());
+        robot.setPose(Partner.startPose());
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.flowerState = Flower.FlowerState.OFF;
@@ -116,7 +116,7 @@ public class PartnerThreeTip extends OpMode {
     public void loop() {
         if (!RobotStates.followerStopped && DayOfMeetBooleans.stopBeforeEnd && timer.getRemaining() * 1000 <= stopBeforeEndMs) {
             RobotStates.followerStopped = true;
-            robot.follower.stop();
+            robot.drive.stop();
         }
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
@@ -210,11 +210,11 @@ public class PartnerThreeTip extends OpMode {
                                 new ShootCommand(robot, shotCount),
                                 new FollowCommand(robot, Sid.park(), longPathTimeoutMs).withFlowerOff().beforeStarting(() -> parking = true)
                         ),
-                        new DeferredCommand(this::parkFromHere, Collections.singletonList(robot.blocker)).beforeStarting(() -> parking = true),
+                        new DeferredCommand(this::parkFromHere, Arrays.asList(robot.drive, robot.blocker, robot.flower)).beforeStarting(() -> parking = true),
                         () -> !checkTip()
                 ),
                 new InstantCommand(() -> finished = true)
         ).interruptOn(this::pastCutoff)
-        .andThen(new DeferredCommand(this::parkFromHere, Collections.singletonList(robot.blocker)));
+        .andThen(new DeferredCommand(this::parkFromHere, Arrays.asList(robot.drive, robot.blocker, robot.flower)));
     }
 }

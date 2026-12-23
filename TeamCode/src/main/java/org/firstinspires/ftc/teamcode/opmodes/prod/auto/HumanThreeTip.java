@@ -46,7 +46,7 @@ public class HumanThreeTip extends OpMode {
 
         timer = new TimerEx(30);
         robot = new Robot(hardwareMap);
-        robot.follower.setPose(routePose(start));
+        robot.setPose(routePose(start));
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
         RobotStates.turretState = Turret.TurretState.SET;
