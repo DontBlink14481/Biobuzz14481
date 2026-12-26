@@ -13,9 +13,10 @@ public class ShooterConstants {
     public static double spinUpTimeout = 1000;
     public static double ticksPerRev = 28;
 
-    public static double hoodMin = 0.6, hoodMax = 0.75;
+    public static double hoodMin = 0.44, hoodMax = 0.66;
     public static double hoodMinDeg = 63, hoodMaxDeg = 70;
-    public static double pollenPos = 0.4, nectarPos = 0.72;
+    public static double pollenPos1 = 0.23, nectarPos1 = 0.33;
+    public static double pollenPos2 = 0.63, nectarPos2 = 0.73;
     public static double goalHeightInches = 59.55;
     public static double targetRPM = 0;
     public static double pollenAimDepth = 4;

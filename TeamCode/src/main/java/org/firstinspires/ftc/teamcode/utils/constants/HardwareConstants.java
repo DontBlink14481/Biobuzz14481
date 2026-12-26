@@ -22,7 +22,8 @@ public class HardwareConstants {
     // Shooter
     public static String shooters = "shooters";
     public static String hood = "hood";
-    public static String shift = "shift";
+    public static String shift1 = "shift1";
+    public static String shift2 = "shift2";
 
     // Turret
     public static String turret1 = "turret1";

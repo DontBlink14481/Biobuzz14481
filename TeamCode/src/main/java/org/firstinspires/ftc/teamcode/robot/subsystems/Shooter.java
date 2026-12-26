@@ -26,7 +26,7 @@ import java.util.function.BooleanSupplier;
 public class Shooter implements Subsystem {
 
     private final DcMotorEx shooterMotors;
-    private final Servo hoodServo, shiftServo;
+    private final Servo hoodServo, shiftServo1, shiftServo2;
     private BooleanSupplier nectarModeSupplier = () -> false;
     private double hoodPos = 0;
 
@@ -39,7 +39,10 @@ public class Shooter implements Subsystem {
 
         hoodServo = hardwareMap.get(Servo.class, HardwareConstants.hood);
         hoodServo.setDirection(Servo.Direction.REVERSE);
-        shiftServo = hardwareMap.get(Servo.class, HardwareConstants.shift);
+
+        shiftServo1 = hardwareMap.get(Servo.class, HardwareConstants.shift1);
+        shiftServo2 = hardwareMap.get(Servo.class, HardwareConstants.shift2);
+        shiftServo2.setDirection(Servo.Direction.REVERSE);
     }
 
     public void setNectarModeSupplier(BooleanSupplier nectarModeSupplier) {
@@ -85,7 +88,8 @@ public class Shooter implements Subsystem {
         Writes.power(shooterMotors, power);
         MyTelem.addData("Shooter motor set power", power);
         if (state != ShooterState.DISABLED) {
-            Writes.position(shiftServo, nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos : ShooterConstants.pollenPos);
+            Writes.position(shiftServo1, nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos1 : ShooterConstants.pollenPos1);
+            Writes.position(shiftServo2, nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos2 : ShooterConstants.pollenPos2);
         }
     }
 
