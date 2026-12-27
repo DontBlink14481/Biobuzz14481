@@ -35,6 +35,7 @@ public class Zero2Solo extends LinearOpMode {
         TimerEx timer = new TimerEx(120);
         Pose startPose = Robot.pose;
         Robot robot = new Robot(hardwareMap, true);
+        robot.intake.setElementMode(Intake.ElementMode.DETECT);
         robot.drive.initManual();
 
         GamepadEx driver = new GamepadEx(gamepad1);
