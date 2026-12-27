@@ -78,7 +78,7 @@ public class CookedRip3Tip extends OpMode {
 
         prompter = new Prompter(this);
         allianceSelection = new AllianceSelection(this, prompter);
-        RobotStates.turretState = RobotStates.CRTurret ? Turret.TurretState.HOMING : Turret.TurretState.RIGHTSIDE;
+        RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
     }
 
     @Override
@@ -89,11 +89,9 @@ public class CookedRip3Tip extends OpMode {
         if (auto == null && prompter.isCompleted()) auto = buildAuto();
 
         robot.turret.periodic();
-        if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
 
         MyTelem.addData("Pose", Robot.pose);
         MyTelem.addData("Alliance", Robot.alliance);
-        if (RobotStates.CRTurret) MyTelem.addData("Turret homed", robot.turret.isHomed());
         MyTelem.update();
     }
 
