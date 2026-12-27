@@ -19,6 +19,7 @@ public class ShooterConstants {
     public static double pollenPos2 = 0.63, nectarPos2 = 0.73;
     public static double goalHeightInches = 59.55;
     public static double targetRPM = 0;
+    public static double pollenAngle = 70.49;
     public static double pollenAimDepth = 4;
     public static double nectarRpmOffset = 150;
     public static boolean useCalculator = true;

@@ -39,8 +39,12 @@ public class ShooterTester extends LinearOpMode {
             MyTelem.addData("Target RPM", shooter.getTargetRPM());
             MyTelem.addData("Measured RPM", shooter.getRPM());
             MyTelem.addData("At RPM", shooter.atRPM());
-            MyTelem.addData("Requested hood position", hoodPosition);
-            MyTelem.addData("Hood servo position", shooter.getHoodPos());
+            if (nectarMode) {
+                MyTelem.addData("Requested hood position", hoodPosition);
+                MyTelem.addData("Hood servo position", shooter.getHoodPos());
+            } else {
+                MyTelem.addData("Fixed pollen angle (deg)", ShooterConstants.pollenAngle);
+            }
             MyTelem.update();
             idle();
         }
