@@ -40,7 +40,7 @@ public class Zero2Solo extends LinearOpMode {
         GamepadEx driver = new GamepadEx(gamepad1);
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
-        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CENTER : Turret.TurretState.HOMING;
+        RobotStates.turretState = Turret.TurretState.CENTER;
         RobotStates.flowerState = Flower.FlowerState.OFF;
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
@@ -50,7 +50,7 @@ public class Zero2Solo extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
-        new Trigger(() -> isStarted() && robot.turret.isHomed() && driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
+        new Trigger(() -> isStarted() && driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
                 .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
                 .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
 
@@ -100,16 +100,11 @@ public class Zero2Solo extends LinearOpMode {
             MyTelem.addData("target rpm", robot.shooter.getTargetRPM());
             MyTelem.addData("rpm", robot.shooter.getRPM());
             MyTelem.addData("at rpm", robot.shooter.atRPM());
-            MyTelem.addData("turret homed", robot.turret.isHomed());
-            MyTelem.addData("turret ticks", robot.turret.getTicks());
             MyTelem.addData("turret target", Math.toDegrees(robot.turret.getTargetAngle()));
             MyTelem.addData("turret angle", Math.toDegrees(robot.turret.getAngle()));
-            MyTelem.addData("turret power", robot.turret.getPower());
             MyTelem.addData("aim pose", Robot.getAimPose());
             MyTelem.addData("turret pose", robot.turret.pose);
             robot.update();
-            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed())
-                RobotStates.turretState = Turret.TurretState.CENTER;
         }
 
         Turret.turretOffset = 0;

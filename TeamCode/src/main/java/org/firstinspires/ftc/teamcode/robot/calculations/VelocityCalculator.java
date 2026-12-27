@@ -17,7 +17,7 @@ public class VelocityCalculator {
     public static double latencySec = 0.04, farShotTime = 1.0;      // farShotTime: flight time of the 100+ in shot
     public static double pollenTimeScale = 1, nectarTimeScale = 1;  // filmed flight time / predicted
     public static double aimToleranceDeg = 3, gateTimeoutMs = 100;
-    public static double turretRate, flightTime;
+    public static double flightTime;
     public static boolean fireReady = true;
     private static final ElapsedTime gateTimer = new ElapsedTime();
 
@@ -28,15 +28,13 @@ public class VelocityCalculator {
         Twist twist = v.toTwist(Robot.pose.heading());
         Pose release = Robot.pose.exp(twist, enabled ? latencySec : 0);
 
-        double later = headingTo(aim, launchPoint(release.exp(twist, 0.03), v, goal, nectar));
         Pose effective = launchPoint(release, v, goal, nectar);
         double aimHeading = headingTo(aim, effective);
-        turretRate = MathUtils.normalizeRadians(later - aimHeading, false) / 0.03 - v.omega;
 
         // paper sec. 12: while the blocker is open, feed only when the turret is on target and the flywheel is
         // back up to speed, or after gateTimeoutMs so an auto can't stall
         double trim = Math.toRadians(Turret.turretOffset * TurretConstants.degreesPerTurretTooth);
-        double error = tracking() && robot.turret.isHomed() ? MathUtils.normalizeRadians(
+        double error = tracking() ? MathUtils.normalizeRadians(
                 aimHeading + trim - Robot.pose.heading() - robot.turret.getAngle(), false) : 0;
         boolean ready = Math.abs(error) < Math.toRadians(aimToleranceDeg)
                 && robot.shooter.getRPM() > robot.shooter.getTargetRPM() - ShooterConstants.rpmTolerance;

@@ -28,7 +28,7 @@ public class RobotTester extends OpMode {
         robot.setPose(RobotConstants.startPose.pose());
 
         RobotStates.shooterState = Shooter.ShooterState.AUTO;
-        RobotStates.turretState = Turret.TurretState.HOMING;
+        RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
         RobotStates.flowerState = Flower.FlowerState.OFF;
 
         robot.intake.setElementMode(Intake.ElementMode.DETECT);
@@ -40,10 +40,6 @@ public class RobotTester extends OpMode {
         robot.updatePose();
         robot.clearBulkCache();
         robot.turret.periodic(); robot.flower.periodic();
-
-        if(robot.turret.isHomed()){
-            RobotStates.turretState = Turret.TurretState.RIGHTSIDE;
-        }
     }
 
     @Override

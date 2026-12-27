@@ -26,7 +26,6 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.AllianceSelection;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
-import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
 @Config
@@ -61,8 +60,7 @@ public class Zero2Field extends LinearOpMode {
         GamepadEx operator=new GamepadEx(gamepad2);
 
         RobotStates.shooterState = Shooter.ShooterState.RESTING;
-        if (NewTurretStuffConstants.noLimit) robot.turret.zeroForward();
-        RobotStates.turretState = robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
+        RobotStates.turretState = Turret.TurretState.CONTINUOUS;
 
         operator.getGamepadButton(GamepadKeys.Button.SQUARE).whenPressed(
                 new SequentialCommandGroup(
@@ -77,7 +75,7 @@ public class Zero2Field extends LinearOpMode {
                 .whenPressed(new IntakeCommand(robot, Intake.IntakeState.OUT))
                 .whenReleased(new IntakeCommand(robot, Intake.IntakeState.OFF));
 
-        new Trigger(() -> isStarted() && robot.turret.isHomed() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
+        new Trigger(() -> isStarted() && operator.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.5)
                 .whenActive(new TurretCommand(robot, Turret.TurretState.CONTINUOUS))
                 .whenInactive(new TurretCommand(robot, Turret.TurretState.CENTER));
 
@@ -135,9 +133,7 @@ public class Zero2Field extends LinearOpMode {
             MyTelem.addData("nectar mode", robot.intake.inNectarMode());
             MyTelem.addData("turret target", Math.toDegrees(robot.turret.getTargetAngle()));
             MyTelem.addData("turret angle", Math.toDegrees(robot.turret.getAngle()));
-            MyTelem.addData("turret power", robot.turret.getPower());
             robot.update();
-            if (RobotStates.turretState == Turret.TurretState.HOMING && robot.turret.isHomed()) RobotStates.turretState = Turret.TurretState.CONTINUOUS;
         }
 
         Turret.turretOffset = 0;

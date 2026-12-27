@@ -11,7 +11,6 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.DashPose;
 import org.firstinspires.ftc.teamcode.utils.MyTelem;
-import org.firstinspires.ftc.teamcode.utils.constants.NewTurretStuffConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.constants.RobotStates;
 
@@ -27,7 +26,6 @@ public class pinpointdrifttest extends LinearOpMode {
     public void runOpMode() {
         MyTelem.init(telemetry);
         Robot robot = new Robot(hardwareMap, true);
-        if (NewTurretStuffConstants.noLimit) robot.turret.zeroForward();
         robot.drive.initManual(false); // Write every sample, including small power changes.
         MyTelem.update();
         waitForStart();
@@ -45,8 +43,7 @@ public class pinpointdrifttest extends LinearOpMode {
             }
             wasA = gamepad1.a;
             boolean full = runShooterAndTurret;
-            RobotStates.turretState = !full ? Turret.TurretState.DISABLED
-                    : robot.turret.isHomed() ? Turret.TurretState.CONTINUOUS : Turret.TurretState.HOMING;
+            RobotStates.turretState = full ? Turret.TurretState.CONTINUOUS : Turret.TurretState.DISABLED;
             RobotStates.shooterState = full ? Shooter.ShooterState.AUTO : Shooter.ShooterState.DISABLED;
 
             double scale = gamepad1.left_bumper ? slowSpeed : speed;
