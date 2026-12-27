@@ -26,14 +26,8 @@ public class HardwareConstants {
     public static String shift2 = "shift2";
 
     // Turret
-    public static String turret1 = "turret1";
-    public static String turret2 = "turret2";
-    public static String turret3 = "turret3";
-
     public static String turretEncoder1 = "turretencoder1";
     public static String turretEncoder2 = "turretencoder2";
-    public static String limitSwitch = "limit";
-    public static String quadEncoder = "lf";
 
     // Blocker
     public static String blocker = "blocker";
