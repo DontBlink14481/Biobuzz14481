@@ -31,6 +31,7 @@ public class ShooterTester extends LinearOpMode {
         RobotStates.shooterState = Shooter.ShooterState.MANUAL;
 
         while (opModeIsActive()) {
+            shooter.setNectarModeSupplier(() -> nectarMode);
             shooter.setHoodPos(hoodPosition);
             shooter.setTargetRPM(Math.max(0, rpm));
             shooter.periodic();

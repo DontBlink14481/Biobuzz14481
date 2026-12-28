@@ -24,14 +24,14 @@ public class Turret implements Subsystem {
     public double targetAngleRad = 0;
     private double manualPosition = 0.5;
     private double lastPosition = Double.NaN;
-    private final Servo turretServoLeft; //look at robot from the intake side
+    private final Servo turretServoLeft; //control hub on the left
     private final Servo turretServoRight;
 
     public Turret(HardwareMap hardwareMap) {
-        turretServoLeft = hardwareMap.get(Servo.class, "turretLeft");
+        turretServoLeft = hardwareMap.get(Servo.class, "turret1");
         turretServoLeft.setDirection(Servo.Direction.REVERSE);
 
-        turretServoRight = hardwareMap.get(Servo.class, "turretRight");
+        turretServoRight = hardwareMap.get(Servo.class, "turret2");
         turretServoRight.setDirection(Servo.Direction.REVERSE);
     }
 
