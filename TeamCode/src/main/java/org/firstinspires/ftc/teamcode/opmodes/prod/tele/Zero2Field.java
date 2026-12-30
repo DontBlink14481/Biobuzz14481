@@ -54,6 +54,7 @@ public class Zero2Field extends LinearOpMode {
         MyTelem.init(telemetry);
         TimerEx timer = new TimerEx(120);
         Robot robot = new Robot(hardwareMap);
+        robot.intake.setElementMode(elementMode);
         robot.drive.initManual();
 
         GamepadEx driver = new GamepadEx(gamepad1);

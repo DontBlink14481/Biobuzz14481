@@ -4,8 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.util.Range;
 
-import java.util.Arrays;
-
 import org.firstinspires.ftc.teamcode.utils.constants.ShooterConstants;
 
 @Config
@@ -21,16 +19,15 @@ public class ShooterCalculator {
 
     public static double angle60 = 70.49, angle66 = 72.82, angle71 = 73.55;
     private static final double[] POLLEN_DISTANCE = {30, 35, 40, 45, 50, 55, 60};
-    private static final double[] POLLEN_HOOD = {0.75, 0.71, 0.66, 0.62, 0.60, 0.61, 0.60};
     private static final double[] POLLEN_RPM = {2975, 2925, 3050, 3075, 3075, 3150, 3200};
 
 
-    private static final double[] NECTAR_DISTANCE = {30, 40, 50, 60};
-    private static final double[] NECTAR_HOOD = {0.75, 0.71, 0.71, 0.60};
-    private static final double[] NECTAR_RPM = {3050, 3250, 3255, 3225};
+    private static final double[] NECTAR_DISTANCE = {30, 35, 40, 45, 50, 55, 60};
+    private static final double[] NECTAR_HOOD = {0.75, 0.71, 0.66, 0.62, 0.60, 0.61, 0.60};
+    private static final double[] NECTAR_RPM = {3050, 3150, 3250, 3252.5, 3255, 3240, 3225};
 
     private static final double TABLE_MIN = 24, TABLE_MAX = 130, TABLE_STEP = 2;
-    private static double[] rpmTable, tableKey;
+    private static double[] pollenRpmTable, nectarRpmTable, tableKey;
 
     public static double distance(Pose turretPose, Pose goalPose) {
         return Math.hypot(goalPose.x() - turretPose.x(), goalPose.y() - turretPose.y());
@@ -46,36 +43,38 @@ public class ShooterCalculator {
         double turretAngleRad = Math.atan2(dy, dx);
         double d = Math.hypot(dx, dy);
 
+        double hoodAngleRad = hoodToAngle(lookup(NECTAR_DISTANCE, NECTAR_HOOD, d));
         if (nectar) {
-            double hood = lookup(NECTAR_DISTANCE, NECTAR_HOOD, d);
             double rpm = lookup(NECTAR_DISTANCE, NECTAR_RPM, d) + ShooterConstants.nectarRpmOffset;
-            return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
+            return new CalculationResult(hoodAngleRad, turretAngleRad, rpm, true);
         }
 
-        if (d + ShooterConstants.pollenAimDepth >= 100) {
-            return new CalculationResult(0.6, turretAngleRad, 3000, true);
-        }
-
-        double hood = lookup(POLLEN_DISTANCE, POLLEN_HOOD, d);
-        double rpm = lookup(POLLEN_DISTANCE, POLLEN_RPM, d);
-        return new CalculationResult(hoodToAngle(hood), turretAngleRad, rpm, true);
+        double rpm = d + ShooterConstants.pollenAimDepth >= 100 ? 3000 : lookup(POLLEN_DISTANCE, POLLEN_RPM, d);
+        return new CalculationResult(hoodAngleRad, turretAngleRad, rpm, true);
     }
 
     public static void buildTable() {
         int n = (int) Math.round((TABLE_MAX - TABLE_MIN) / TABLE_STEP) + 1;
-        rpmTable = new double[n];
-        for (int i = 0; i < n; i++) rpmTable[i] = solveRPM(TABLE_MIN + i * TABLE_STEP);
+        pollenRpmTable = new double[n];
+        nectarRpmTable = new double[n];
+        for (int i = 0; i < n; i++) {
+            double distance = TABLE_MIN + i * TABLE_STEP;
+            pollenRpmTable[i] = solveRPM(distance, false);
+            nectarRpmTable[i] = solveRPM(distance, true);
+        }
         tableKey = tableKey();
     }
 
     private static double[] tableKey() {
-        return new double[]{speedPerRPM, lift, drag, launchHeight, angle60, angle66, angle71,
+        return new double[]{speedPerRPM, lift, drag, launchHeight, ShooterConstants.pollenAngle, angle60, angle66, angle71,
                 ShooterConstants.goalHeightInches, ShooterConstants.maxRPM};
     }
 
-    private static double solveRPM(double d) {
+    private static double solveRPM(double d, boolean nectar) {
         double h = ShooterConstants.goalHeightInches - launchHeight;
-        double theta = Math.toRadians(launchAngle(lookup(POLLEN_DISTANCE, POLLEN_HOOD, d)));
+        double theta = Math.toRadians(nectar
+                ? launchAngle(lookup(NECTAR_DISTANCE, NECTAR_HOOD, d))
+                : ShooterConstants.pollenAngle);
 
         // (monotomic function so we can binary search) the ball's height at the goal goes up with launch speed, so bisect on rpm
         double low = 0, high = ShooterConstants.maxRPM;
@@ -105,7 +104,7 @@ public class ShooterCalculator {
         return Range.scale(hood, 0.66, 0.71, angle66, angle71);
     }
 
-    // lienar regression for distance
+    // Linearly interpolate between calibrated distances.
     private static double lookup(double[] distances, double[] values, double d) {
         if (d <= distances[0]) return values[0];
         for (int i = 1; i < distances.length; i++) {
@@ -120,9 +119,9 @@ public class ShooterCalculator {
         double d = distance(turretPose, goalPose);
         if (!nectar) d += ShooterConstants.pollenAimDepth;
         if (!shot.valid || !Double.isFinite(rpm) || rpm <= 0 || d <= 0) return Double.NaN;
-        
-        double hood = Math.max(POLLEN_HOOD[POLLEN_HOOD.length - 1], angleToHood(shot.hoodAngleRad));
-        double theta = Math.toRadians(launchAngle(hood));
+        double theta = Math.toRadians(nectar
+                ? launchAngle(angleToHood(shot.hoodAngleRad))
+                : ShooterConstants.pollenAngle);
         return simulate(rpm * speedPerRPM, theta, d, true);
     }
 

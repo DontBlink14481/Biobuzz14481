@@ -61,12 +61,13 @@ public class Shooter implements Subsystem {
         if (RobotStates.shooterState == ShooterState.DISABLED && state != ShooterState.DISABLED) return;
         RobotStates.shooterState = state;
 
+        boolean nectar = state != ShooterState.DISABLED && nectarModeSupplier.getAsBoolean();
         switch (state) {
             case MANUAL:
                 Writes.position(hoodServo, Range.clip(hoodPos, ShooterConstants.hoodMin, ShooterConstants.hoodMax));
                 break;
             case AUTO:
-                aimShooter();
+                aimShooter(nectar);
                 break;
             case OFF:
                 break;
@@ -88,19 +89,18 @@ public class Shooter implements Subsystem {
         Writes.power(shooterMotors, power);
         MyTelem.addData("Shooter motor set power", power);
         if (state != ShooterState.DISABLED) {
-            Writes.position(shiftServo1, nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos1 : ShooterConstants.pollenPos1);
-            Writes.position(shiftServo2, nectarModeSupplier.getAsBoolean() ? ShooterConstants.nectarPos2 : ShooterConstants.pollenPos2);
+            Writes.position(shiftServo1, nectar ? ShooterConstants.nectarPos1 : ShooterConstants.pollenPos1);
+            Writes.position(shiftServo2, nectar ? ShooterConstants.nectarPos2 : ShooterConstants.pollenPos2);
         }
     }
 
-    private void aimShooter() {
+    private void aimShooter(boolean nectar) {
         if (!ShooterConstants.useCalculator) {
             setTargetRPM(ShooterConstants.fixedRPM);
             Writes.position(hoodServo, ShooterConstants.fixedHood);
             return;
         }
-        //pollen 71, 71+17.8, nectar 65, 65+17.8
-        lastResult = ShooterCalculator.calculate(Robot.effectivePose, Robot.getAimPose(), nectarModeSupplier.getAsBoolean());
+        lastResult = ShooterCalculator.calculate(Robot.effectivePose, Robot.getAimPose(), nectar);
         if (lastResult.valid) {
             setTargetRPM(lastResult.rpm);
             setHoodAngle(lastResult.hoodAngleRad);
